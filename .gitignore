@@ -1,0 +1,35 @@
+# Local work, exports and backups
+/local/
+/*.zip
+/*.7z
+/*.mp4
+/*.glb
+/*.vrm
+*.blend
+*.blend[0-9]*
+/tools/blender/**/*.glb
+/tools/blender/**/*.png
+/tools/blender/**/*.mp4
+/tools/blender/**/*.gif
+
+# Dependencies, builds and test output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+playwright-report/
+test-results/
+*.log
+
+# Local settings and credentials
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key

@@ -1,0 +1,17 @@
+Lantai 07 · Office Life
+Adaptasi game, penataan karakter dan animasi untuk proyek Vian Alfalah
+
+Karakter dan desain asli © miHoYo / HoYoverse.
+Wise, Yanagi dan Alexandrina — model PMX oleh 观海子.
+Welt — penyuntingan model oleh 神帝宇, ekspresi oleh pl式by筱米.
+Kafka dan Campus Lead Moonlit — sumber FBX dari hiragara.
+Vian — adaptasi Wise dari VRM 7889537586312711199, kostum kantor dan kacamata.
+Nama pembuat VRM tidak tercantum dalam metadata.
+
+Bronya 2 honkai impact — ilyakardailskiy
+https://sketchfab.com/3d-models/bronya-2-honkai-impact-b73105772ecd468d9b260c39e13ebad0
+D.r mei — That one larry
+https://sketchfab.com/3d-models/dr-mei-515a690139f84159aef1db6cce1b068b
+Kedua model berlisensi Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Perubahan meliputi skala, rig, ekspresi, animasi dan kompresi model serta tekstur.

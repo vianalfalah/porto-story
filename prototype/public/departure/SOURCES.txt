@@ -1,0 +1,21 @@
+plants.glb and locker.glb — Free Game 3D Assets (CC0 1.0)
+https://3d.freegameui.net/license
+
+plants.glb — Room Houseplant Kit, HPF and HPM
+https://3d-api.freegameui.net/files/models/room-houseplant-kit/6690c6422c78/glb.glb
+Source SHA-256 6690c6422c786eafaec9beb54d55c21b01a006283a4d39367050474f69adae56
+
+locker.glb — Office Locker Kit, RPT_L3
+https://3d-api.freegameui.net/files/models/office-locker-kit/d44619f0bd54/glb.glb
+Source SHA-256 d44619f0bd5428873ba9935628c490842f98a720dc0e8ab8a50979574bbfafc7
+
+Selected components joined and centered in Blender 5.3, exported as GLB.
+
+vian-hand.glb — Vian Hands, Humanoit Editor v1.2 (separate terms, not CC0)
+https://humanoit.dev/editor.html
+https://humanoit.dev/licenses/index.html#exports
+https://humanoit.dev/licenses/Unreal-Engine.txt
+
+Source project in tools/humanoit/Vian-Hands.humanoit. The game-ready export was
+trimmed to the right hand, wrist and 15 finger joints, with cropped textures
+and a medium brown skin tint. The left hand is mirrored at runtime.
