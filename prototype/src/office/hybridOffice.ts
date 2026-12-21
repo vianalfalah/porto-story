@@ -18,7 +18,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
  const office=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.035,70)
  const warm='#a9603e',teal='#176c70',ink='#152638',white='#fff9ef'
  office.background=new T.Color('#cbeaff')
- const sun=new T.DirectionalLight('#ffe3bc',2.7)
+ const sun=new T.DirectionalLight('#ffe6ca',2.7)
  sun.position.set(-5,8,-3.8);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.1,far:30})
  const shadowSize=roamStatus&&lightOffice?1024:2048
@@ -26,7 +26,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
  const fill=new T.DirectionalLight('#ffdfc6',1.25);fill.position.set(4,6,5)
  const ambient=new T.HemisphereLight('#fffaf5','#ffc693',1.7)
  office.add(sun,fill,ambient)
- const floor=group(office),room=group(office),home=group(office),entry=group(office)
+ const floor=group(office),room=group(office),entry=group(office)
  const hall=group(bedroom)
  hall.visible=false
  const city=art(1800,540,c=>{
@@ -221,7 +221,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
    m.line(g,dark,.007,[.142,1.191,-1.092],[.134,.88,-1.154],[.028,.793,-1.191],[.015,.675,-1.276])
    const n=seats.length
    const display=!roamStatus||n===3?code:n===2?chart:art(768,432,c=>{
-     c.fillStyle=n===6?'#122e3e':'#e6edf4';c.fillRect(0,0,768,432)
+     c.fillStyle=n===5?'#122e3e':'#e6edf4';c.fillRect(0,0,768,432)
      c.fillStyle='#25324e';c.fillRect(0,0,768,62)
      c.fillStyle=white;c.font='bold 28px sans-serif'
      c.fillText(n===1?'Design library':n===4?'Team calendar':'Latency   /   24h',28,42)
@@ -331,34 +331,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
    box(door,tan,-s*.594,1.71,.07,.043,3.42,.014)
    return door
  })
- // Carry the room's original window, prints and blue wall into the matching reverse shot.
- station(home,1.96,1.72,'#f87140')
  if(roamStatus)station(room,desks.mei.x,desks.mei.z,'#9373c6')
- box(home,'#48647f',2.87,1.93,-.48,18,3.9,.125)
- box(home,'#394f6b',5.46,1.93,2.2,.131,3.9,5.6)
- box(home,warm,3.66,1.72,-.376,1.93,1.82,.145)
- print(home,city,3.66,1.72,-.296,1.8,1.66)
- box(home,tan,3.66,1.72,-.27,.048,1.67,.06)
- for(const s of [-1,1])for(let j=0;j<4;j++)box(home,'#cd5940',3.66+s*(.81+j*.061),1.686,-.21,.102,1.99,.115,true)
- const loader=new T.TextureLoader()
- for(const [i,name] of ['portrait','portrait-wink','portrait-witch'].entries()){
-   const x=.51+i*.712,h=i?.65:.908
-   box(home,dark,x,1.808,-.319,.669,h+.059,.076)
-   const tex=loader.load('/time-skip/'+name+'-3.webp')
-   tex.colorSpace=T.SRGBColorSpace
-   print(home,tex,x,1.808,-.277,.61,h)
- }
- m.line(home,dark,.012,...Array.from({length:17},(_,i):XYZ=>[-.86+i*.337,2.855-.34*Math.sin(i*pi/16),-.19]))
- for(let i=0;i<17;i++){
-   const x=-.86+i*.337
-   oval(home,lit,x,2.812-.34*Math.sin(i*pi/16),-.19,.064,.093,.064)
- }
- plant(home,.38,0,.39,1.92)
- box(home,tan,3.86,.25,1.35,1.83,.5,2.87)
- box(home,'#536f9d',3.86,.579,1.35,1.865,.227,2.88,true)
- for(let i=0;i<10;i++)box(home,'#7395be',3.86,.695,.817+i*.198,1.846,.008,.02)
- box(home,'#9ec0db',3.86,.711,.671,1.849,.045,.185,true)
- box(home,cream,3.86,.753,.35,1.25,.21,.61,true)
  const door=group(hall,3.125,0,1.77,-pi/2)
  // Leave the doorway open so Vian can cross the threshold.
  for(const [z,w] of [[-1.12,4.5],[6.71,8.6]]){
@@ -445,7 +418,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
        camera.far=28
        office.add(sun.target)
        sun.shadow.normalBias=.003;sun.shadow.bias=-.00008;sun.shadow.radius=4
-       entry.visible=lounge.visible=home.visible=false
+       entry.visible=lounge.visible=false
        for(const p of people)p.root.visible=false
        m.shirt.color.set('#245978')
        fill.color.set('#acbde5');fill.intensity=.69
@@ -500,27 +473,43 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
      renderer.render(bedroom,camera)
      return
    }
-   if(vian.root.parent!==office)office.add(vian.root)
-   const arrival=t<17,meeting=t>=29&&t<35,coffee=t>=35&&t<41
    const remote=t>=43.6&&t<46.2||t>=49&&t<51.6
-   if(remote&&cat.parent!==home)home.add(cat)
    if(remote){
-     cat.position.set(3.46,.692,1.361)
-     cat.rotation.y=-2.17
+     // Use the actual bedroom from Floor 06, with its higher desk and chair.
+     if(vian.root.parent!==hall){
+       hall.add(vian.root)
+       work.videoCall()
+       swing.rotation.y=0
+       m.shirt.color.set('#955038')
+       vian.root.scale.setScalar(1.31)
+     }
+     place(vian,-1.68,-.18,-pi/2)
+     vian.act(t,'desk',{nod:pulse(44.5,45.1)})
+     cat.position.set(2.04,.83,-.27)
+     cat.rotation.y=-2.61
      tail.rotation.x=.45*Math.sin(t*2)
+     const p=smooth(t,43.6,51.6)
+     const distance=Math.max(3.78,3.58/aspect)
+     const narrow=1-smooth(aspect,.55,1)
+     shot(aspect,[1.22+.36*p,2.15+.13*p+.78*narrow,distance],[-.49+.14*narrow,1.31,-.72],51)
+     renderer.render(bedroom,camera)
+     return
    }
-   room.visible=!remote;entry.visible=arrival;lounge.visible=!arrival;home.visible=remote
-   m.shirt.color.set(remote?'#955038':'#245978')
-   sun.color.set(remote?'#ffb370':'#ffe6ca')
-   ambient.color.set(remote?'#ffdeb5':'#fffaf5')
-   for(const p of people){p.chibi=exploreOffice;p.root.visible=!remote||p===vian}
+   if(vian.root.parent!==office){
+     office.add(vian.root)
+     vian.root.scale.setScalar(1)
+     m.shirt.color.set('#245978')
+   }
+   const arrival=t<17,meeting=t>=29&&t<35,coffee=t>=35&&t<41
+   entry.visible=arrival;lounge.visible=!arrival
+   for(const p of people){p.chibi=exploreOffice;p.root.visible=true}
    const pivot=wisePreview?0:smooth(t,21.58,23.88)*(1-smooth(t,29,30))
    for(let i=2;i<=3;i++){
      const seat=seats[i],side=i===2?1:-1
      seat.position.set(side*.294*pivot,0,.119*pivot)
      seat.rotation.y=-side*.61*pivot
    }
-   if(!meeting&&!remote){
+   if(!meeting){
      place(adi,-3.765,1.72,pi);adi.act(t,'desk')
      if(!arrival){
        place(ben,-1.96,1.72,pi);ben.act(t,'desk')
@@ -538,7 +527,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
    }
    if(!meeting&&!coffee){
      if(!arrival)desk(vian,1.96,2,pulse(23.21,25.58)+pulse(28.06,29),pulse(26.72,27.34))
-     if(!remote)desk(lia,3.765,3,pulse(25.51,28.12),pulse(24.57,25.24))
+     desk(lia,3.765,3,pulse(25.51,28.12),pulse(24.57,25.24))
    }
    if(arrival){
      sari.root.visible=false

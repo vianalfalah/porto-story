@@ -569,8 +569,8 @@ export function workDesk(scene:T.Scene,hero:T.Group,voxelProps:T.Group,interior:
  const focus=new T.Vector3(),eye=new T.Vector3(),point=new T.Vector3(),aim=new T.Vector3()
  const evening=new T.Color('#ff833d'),morning=new T.Color('#fff5ca')
  let skipTime=0,current:Stage='enter',english=false,paid=false,payTime=0,detail=0
- function refresh(){
-   drawScreen(screen.getContext('2d')!,current,english,paid)
+ function refresh(stage=current){
+   drawScreen(screen.getContext('2d')!,stage,english,paid)
    texture.needsUpdate=true
  }
  // Blend live poses with the same camera, sky and clock on both sides of the cut.
@@ -609,6 +609,12 @@ export function workDesk(scene:T.Scene,hero:T.Group,voxelProps:T.Group,interior:
      const dolly=reduced?0:T.MathUtils.smootherstep(seconds,0,4.8)
      camera.position.lerp(eye.set(.25,2.26,2.6),dolly)
      camera.lookAt(focus.lerp(aim.set(-2.04,1.17,-.15),dolly))
+   },
+   videoCall(){
+     lid.rotation.z=0
+     lid.position.y=1.02
+     panel.material.color.setScalar(1)
+     refresh('call')
    },
    depart(){rightWall.visible=rightTrim.visible=torso.visible=kitten.visible=petShade.visible=false},
    reveal(elapsed:number,reduced:boolean){

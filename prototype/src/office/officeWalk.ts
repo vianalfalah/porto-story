@@ -4,7 +4,7 @@ export const desks={
  welt:{x:-3.765,z:1.72,index:1},
  bronya:{x:1.96,z:1.72,index:2},
  wise:{x:3.765,z:1.72,index:3},
- mei:{x:3.765,z:-.90,index:5}
+ mei:{x:3.765,z:-.90,index:4}
 }
 export type Member=Actor|'bronya'
 function smooth(t:number){
