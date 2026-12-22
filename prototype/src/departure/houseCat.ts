@@ -1,129 +1,117 @@
 import * as T from 'three'
-import {loft} from '../three/figure'
 import {group,type models} from '../three/officeModels'
 
-// Local +Z points from the shoulders towards the nose.
-export function houseCat(m:ReturnType<typeof models>,room:T.Group){
- const {mesh,oval,line,shadow}=m
- const cat=group(room),head=group(cat,0,.336,.195)
- const {smootherstep:ease}=T.MathUtils
- const cream=new T.Color('#fff3df'),ginger=new T.Color('#d58a47'),stripe=new T.Color('#90451e')
- const coat=new T.MeshStandardMaterial({vertexColors:true,roughness:1})
- const hairs=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1})
- let seed=51
- const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- // Short tapered tufts follow the surface away from the muzzle.
- function fur(parent:T.Group,g:T.BufferGeometry,face=false){
-   const p=g.attributes.position,n=g.attributes.normal
-   const colors:number[]=[],fibers:number[]=[],tints:number[]=[]
-   const pos=new T.Vector3(),normal=new T.Vector3(),dir=new T.Vector3(),across=new T.Vector3()
-   const color=new T.Color()
-   for(let i=0;i<p.count;i++){
-     pos.fromBufferAttribute(p,i);normal.fromBufferAttribute(n,i)
-     const {x,y,z}=pos
-     const patch=face?y+.59*Math.abs(x)-.036-.014*Math.sin(40*x):y-.015+.023*Math.sin(z*23)
-     const band=face?Math.abs(x)*185+3*Math.sin(y*24):z*75+y*22
-     color.copy(ginger).lerp(stripe,.68*ease(Math.cos(band),.35,1)).lerp(cream,1-ease(patch,-.008,.008))
-     color.multiplyScalar(.9+.17*rand()).toArray(colors,i*3)
-     for(let j=0;j<3;j++){
-       const length=(face?.003:.007)*(.45+rand())
-       dir.set(x*9+rand()-.5,face?y*7-.19:-.65,-1.1).normalize()
-       dir.addScaledVector(normal,.44-dir.dot(normal)).normalize()
-       across.crossVectors(normal,dir).normalize().multiplyScalar(.0009)
-       const root=pos.clone().addScaledVector(across,rand()*4-2).addScaledVector(normal,-.0005)
-       for(const s of [-1,1])fibers.push(...root.clone().addScaledVector(across,s).toArray())
-       fibers.push(...root.addScaledVector(dir,length).toArray())
-       const tint=color.clone().multiplyScalar(.73+.47*rand()).toArray()
-       tints.push(...tint,...tint,...tint)
-     }
+export function houseCat(m:ReturnType<typeof models>,room:T.Group,model:T.Group){
+ const cat=group(room)
+ cat.add(model)
+ model.scale.setScalar(1.21)
+ let sleeping=false
+ model.traverse(node=>{
+   if(node instanceof T.SkinnedMesh){
+     node.castShadow=node.receiveShadow=true
+     node.frustumCulled=false
    }
-   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-   mesh(parent,g,coat,0,0,0)
-   const tufts=new T.BufferGeometry()
-   tufts.setAttribute('position',new T.Float32BufferAttribute(fibers,3))
-   tufts.setAttribute('color',new T.Float32BufferAttribute(tints,3))
-   tufts.computeVertexNormals()
-   mesh(parent,tufts,hairs,0,0,0).castShadow=false
+ })
+ const floorShadow=m.shadow(cat,0,0,.45,.94,.002)
+ floorShadow.material.opacity=.76
+ const bedShadow=m.shadow(room,1.79,-3.67,.91,.96,.68)
+ bedShadow.visible=false
+ // The imported joints have different local axes. Apply motion in the cat's rest frame.
+ function joint(name:string){
+   const bone=model.getObjectByName(name)!
+   const rest=bone.quaternion.clone(),parent=bone.parent!.getWorldQuaternion(new T.Quaternion())
+   const inverse=parent.clone().invert(),angles=new T.Euler()
+   return (x:number,y=0,z=0)=>bone.quaternion.setFromEuler(angles.set(x,y,z))
+     .premultiply(inverse).multiply(parent).multiply(rest)
  }
- const torso=new T.SphereGeometry(1,64,36)
- torso.scale(.095,.115,.236)
- const spine=group(cat,0,.218,0)
- fur(spine,torso)
- oval(cat,'#ffeed8',0,.262,.14,.165,.219,.162).rotation.x=.46
- fur(head,loft([
-   [-.082,0,0,.041],[-.072,.047,.05,.032],[-.046,.085,.078,.014],
-   [-.022,.103,.089,.004],[.003,.098,.091],[.029,.092,.09,-.002],
-   [.063,.078,.073,-.009],[.083,.051,.05,-.011],[.092,0,0,-.012]
- ],p=>{
-   const eye=Math.hypot(Math.abs(p.x)-.043,p.y-.007)
-   if(p.z>0)p.z-=.009*Math.exp(-1600*eye*eye)
- },96),true)
- const eyes:T.Group[]=[],ears:T.Group[]=[],legs:T.Group[]=[]
- const iris=new T.MeshStandardMaterial({color:'#a6ad56',roughness:.24})
- const pupil=new T.MeshStandardMaterial({color:'#100e0d',roughness:.19})
- const glint=new T.MeshBasicMaterial({color:'#fffdeb'})
- const white='#fff2df',lip='#734436'
- for(const side of [-1,1]){
-   const ear=group(head,side*.067,.05,-.008,side*.28)
-   ears.push(ear)
-   const shell=loft([[-.02,.05,.031],[.019,.043,.024],[.053,.029,.016],[.089,.012,.009],[.097,0,0]],p=>{
-     p.x+=side*p.y*.39
-     if(p.z>0)p.z-=.022*(1-ease(p.y,.04,.085))*Math.exp(-((p.x-side*p.y*.39)**2)/.00058)
-   })
-   const a=shell.attributes.position,colors=[]
-   for(let i=0;i<a.count;i++){
-     const x=a.getX(i),y=a.getY(i)
-     const inner=a.getZ(i)>0&&Math.abs(x-side*y*.39)<.035-.36*y&&y>.002
-     const c=inner?new T.Color('#e59985').multiplyScalar(.62+4*y):ginger
-     c.toArray(colors,i*3)
-   }
-   shell.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-   mesh(ear,shell,coat,0,0,0)
-   const eye=group(head,side*.042,.008,.073,side*.37)
-   eyes.push(eye)
-   eye.rotation.z=side*.23
-   oval(eye,'#46281e',0,0,0,.049,.041,.029)
-   oval(eye,iris,0,0,.003,.045,.036,.029)
-   oval(eye,pupil,-side*.002,0,.009,.026,.034,.022)
-   oval(eye,glint,-.006,.007,.019,.006,.006,.003)
-   oval(eye,glint,.006,.004,.019,.0025,.0025,.002)
-   oval(head,white,side*.023,-.038,.085,.065,.052,.055)
-   line(head,lip,.0012,[0,-.047,.11],[side*.012,-.056,.107],[side*.028,-.054,.103])
-   for(let j=0;j<6;j++){
-     const y=-.029-j*.004
-     line(head,'#f9e6cc',.00055,[side*(.028+.012*(j%2)),y,.106],[side*.087,y+.01-j*.003,.11],[side*(.154+rand()*.026),y+.025-j*.012,.074])
-   }
-   for(const end of [-1,1]){
-     const leg=group(cat,side*.061,.22,end*.145)
-     legs.push(leg)
-     shadow(cat,side*.061,end*.145,.129,.16,.001).material.opacity=.81
-     oval(leg,end===1?white:'#ce8447',0,-.023,0,.079,.156,end===1?.077:.12)
-     oval(leg,white,0,-.127,-.012,.053,.175,.056)
-     oval(leg,white,0,-.196,.007,.06,.048,.078)
-   }
- }
- oval(head,white,0,-.059,.072,.069,.043,.055)
- mesh(head,loft([[-.035,0,0],[-.03,.008,.006],[-.02,.017,.008],[-.016,.013,.006],[-.015,0,0]]),'#c4766b',0,0,.108)
- line(head,lip,.0012,[0,-.033,.111],[0,-.047,.11])
- const tail=group(cat,0,.247,-.19)
- line(tail,'#ca7c3c',.023,[0,0,0],[0,.079,-.106],[.014,.228,-.15],[.026,.329,-.131],[.032,.374,-.05])
- oval(tail,white,.032,.372,-.05,.048,.047,.05)
- shadow(cat,0,0,.56,.97,.002).material.opacity=.77
+ const back=joint('Back'),tailEnd=joint('Tail2')
+ const head=joint('Head'),neck=joint('Neck'),tail=joint('Tail'),tip=joint('Tail1')
+ const legs=['L','R'].flatMap((side,i)=>['Shoulder','Thigh'].map((name,j)=>({
+   upper:joint(side+'_'+name),lower:joint(side+(j?'_Leg':'_Arm')),offset:Math.PI*(i+.57*j)
+ })))
+ const leftPaw=joint('L__FrontPaw'),rightPaw=joint('R_FrontPaw')
+ const ease=T.MathUtils.smootherstep
  return (t:number)=>{
+   const desk=t>=99
+   const asleep=desk||t>=44&&t<59
+   floorShadow.visible=!asleep
+   bedShadow.visible=asleep
+   if(asleep){
+     cat.visible=true
+     if(!sleeping){
+       sleeping=true
+       model.traverse(node=>{
+         if(node instanceof T.SkinnedMesh)closeEyes(node)
+       })
+     }
+     const breath=Math.sin(2.32*t)
+     if(desk){
+       cat.position.set(-1.806,.61,-3.985)
+       cat.rotation.y=Math.PI/2-.49
+       bedShadow.position.set(-1.732,.817,-3.957)
+       bedShadow.scale.set(.54,.82,1)
+       bedShadow.rotation.z=.46
+     }else{
+       cat.position.set(1.782,.464,-3.55)
+       cat.rotation.y=1.53
+     }
+     back(.013*breath,desk?.12:1.49)
+     if(desk){
+       const lift=ease(t,116.55,117.65)-ease(t,121.2,123.5)
+       const lean=ease(t,117.42,118.1)-ease(t,118.1,119.34)+.76*(ease(t,119.5,120.2)-ease(t,120.2,121.7))
+       neck(.81-.38*lift-.07*lean-.013*breath,.08)
+       head(-.81-.12*lift-.14*lean,.18-.06*lean,.12*lean-.025*lift)
+     }else{
+       neck(1.22-.013*breath,.08)
+       head(-1.15,.59,.06)
+     }
+     leftPaw(1.64);rightPaw(1.64)
+     if(desk){
+       tail(.15,.88,-.91);tip(-.65,-.57,-.63);tailEnd(-1.15,.39+.08*breath,-.36)
+     }else{
+       tail(.02,0,.93);tip(-.46,.06,.53);tailEnd(-1.27,-.46,.36)
+     }
+     for(const [i,{upper,lower}] of legs.entries()){
+       if(i%2){upper(-1.14);lower(2.21)}
+       else{upper(.21);lower(-2.04)}
+     }
+     return
+   }
    cat.visible=t>=30&&t<44
    if(!cat.visible)return
    const walk=ease(t,31.6,35),phase=walk*4*Math.PI,look=ease(t,33.4,35.4)
-   cat.position.set(.297-.719*walk,.019,-4.55+.069*walk)
+   const step=ease(walk,0,.1)-ease(walk,.86,1)
+   cat.position.set(.297-.719*walk,.018+.006*step*Math.sin(phase*2),-4.02+.069*walk)
    cat.rotation.y=-1.475+.86*ease(t,34,35.4)
-   head.rotation.set(-1.06*look+.036*Math.sin(t*3),.075*Math.sin(t*2),.13*Math.sin(t*2.6),'YXZ')
-   tail.rotation.z=.58+.28*Math.sin(t*2.7)
-   spine.scale.y=1+.019*Math.sin(t*4)
-   eyes.forEach(eye=>eye.scale.y=.83-.79*Math.exp(-((t-35.89)**2)*87))
-   ears.forEach((ear,i)=>ear.rotation.x=-.18-.24*Math.exp(-((t-34.8-i*.4)**2)*42))
-   legs.forEach((leg,i)=>{
-     const swing=phase+[0,Math.PI*.56,Math.PI,Math.PI*1.56][i]
-     leg.rotation.x=.3*Math.sin(swing)*Math.sin(walk*Math.PI)
-     leg.position.y=.22+.029*Math.max(0,Math.cos(swing))*Math.sin(walk*Math.PI)
-   })
+   neck(-.37*look+.022*Math.sin(3*t))
+   head(-.71*look,.067*Math.sin(2*t),.13*Math.sin(2.6*t))
+   tail(1.89+.12*Math.sin(3*t),.31*Math.sin(2*t))
+   tip(.32,.21*Math.cos(2.2*t))
+   for(const {upper,lower,offset} of legs){
+     const lift=.48*step*Math.max(0,Math.cos(phase+offset))
+     upper(.43*step*Math.sin(phase+offset)-lift*.54)
+     lower(lift)
+   }
  }
+}
+
+// The eye spheres and eyelids belong to different meshes in cat.glb.
+// Close the lids along their natural slant and recess the eyes beneath them.
+function closeEyes(mesh:T.SkinnedMesh){
+ if(Array.isArray(mesh.material))return
+ const {position,uv}=mesh.geometry.attributes
+ const coat=mesh.material.name==='66D0F3B7'
+ if(!coat&&mesh.material.name!=='CFB4CB77')return
+ for(let i=0;i<position.count;i++){
+   const u=uv.getX(i),v=uv.getY(i)
+   if(coat&&u<.19&&v>.31&&v<.49){
+     position.setZ(i,position.getZ(i)-.023)
+   }else if(!coat&&Math.abs(u-.5)>.05&&Math.abs(u-.5)<.155&&v>.6&&v<.67){
+     const x=Math.abs(position.getX(i)+.003)-.022
+     const lid=.324+.32*x+16*x*x
+     position.setY(i,lid+.085*(position.getY(i)-lid))
+   }
+ }
+ position.needsUpdate=true
+ mesh.geometry.computeVertexNormals()
 }

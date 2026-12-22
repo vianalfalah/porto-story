@@ -12,7 +12,7 @@ import type {workDesk} from '../home/workDesk'
 
 const smooth=T.MathUtils.smootherstep,pi=Math.PI
 type XYZ=[number,number,number]
-export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,morning:number,roamStatus?:(status:'ready'|'error',present?:Actor[])=>void){
+export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,morning:number,roamStatus?:(status:'ready'|'error',present?:Actor[])=>void,en=false){
  const m=models(),lens=roomLight()
  const {box,oval,cyl,mesh,art,print,shadow,mug,metal,tan,dark,cream,gold}=m
  const office=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.035,70)
@@ -184,6 +184,8 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
    box(g,dark,0,.657,.275,.342,.091,.052,true)
    return g
  }
+ let deskItems:T.Group
+ const screens:T.Mesh[]=[]
  const seats:T.Group[]=[]
  const keyGeometry=new T.BoxGeometry(.028,.009,.026)
  const keyMaterial=new T.MeshStandardMaterial({color:'#c3d2d9'})
@@ -246,14 +248,16 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
        }
      }
    })
-   print(g,display,0,1.22,-.986,.934,.526)
-   keyboard(g)
-   box(g,dark,.362,.853,-.615,.01,.009,.039,true)
-   oval(g,metal,.362,.828,-.592,.08,.052,.128)
-   mug(g,.612,.788,-.741,accent)
-   plant(g,x>2?.655:-.655,.786,-1.014,x>2?.44:.49)
+   screens.push(print(g,display,0,1.22,-.986,.934,.526))
+   const items=group(g)
+   if(n===3)deskItems=items
+   keyboard(items)
+   box(items,dark,.362,.853,-.615,.01,.009,.039,true)
+   oval(items,metal,.362,.828,-.592,.08,.052,.128)
+   mug(items,.612,.788,-.741,accent)
+   plant(items,x>2?.655:-.655,.786,-1.014,x>2?.44:.49)
    for(let i=0;i<(x>2?1:2);i++){
-     const notebook=group(g,-.668,.807+i*.045,-.596,i?.12:-.045)
+     const notebook=group(items,-.668,.807+i*.045,-.596,i?.12:-.045)
      box(notebook,cream,0,0,0,.236,.038,.278)
      box(notebook,i?teal:accent,0,.02,0,.244,.006,.286)
      box(notebook,ink,.084,.024,0,.012,.004,.286)
@@ -410,7 +414,9 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
    }
    if(t>=56){
      if(!leaving){
-       leaving=departure(m,office)
+       deskItems.visible=false
+       seats[2].position.z=.85
+       leaving=departure(m,office,en)
        const studio=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer)
        reflections=pmrem.fromScene(studio,.05)
        studio.dispose();pmrem.dispose()
@@ -425,14 +431,15 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
        ambient.color.set('#bccde9');ambient.groundColor.set('#ffad87')
        sun.color.set('#ffcc99')
      }
-     const indoors=t>=67
+     const indoors=t>=116
+     screens.forEach((screen,i)=>screen.visible=t<59+.87*i)
      room.visible=floor.visible=!indoors
-     const day=t>=100,night=day?smooth(t,125,145):smooth(t,93,97.8)
+     const day=t>=152,night=day?smooth(t,177,180)-smooth(t,181.2,182.27)+smooth(t,188,197):smooth(t,145,149.8)
      ambient.groundColor.set(day?'#ffeddb':'#ffad87')
      office.environmentIntensity=indoors?.28-.22*night:.32
      ambient.intensity=day?1.19-.93*night:indoors?.78-.64*night:.96
      fill.intensity=day?.6-.38*night:.37-.29*night
-     sun.intensity=indoors?(day?4.4:3.15)*(1-night):2.05*(1-smooth(t,60,62.5))
+     sun.intensity=indoors?(day?4.4:3.15)*(1-night):2.05*(1-smooth(t,93,95.5))
      sun.color.set(day?'#fff3d6':'#ffcc99')
      const span=indoors?4:9
      Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span})
@@ -690,7 +697,7 @@ export function hybridOffice(bedroom:T.Scene,work:ReturnType<typeof workDesk>,mo
    lens.render(renderer,office,camera,.8,0)
  }
  let captured=0
- const cuts=[5,17,29,35,41,43.6,46.2,49,51.6,120,125,130,135,140,145,150]
+ const cuts=[5,17,29,35,41,43.6,46.2,49,51.6,172,177,182,187,192,197,202]
  function transition(renderer:T.WebGLRenderer,t:number){
    if(wisePreview&&t>=17&&t<25)return
    for(const cut of cuts){

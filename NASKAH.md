@@ -164,11 +164,27 @@ Teks kutipan tampil di layar. Setiap paragraf muncul pada satu perhentian scroll
 >
 > Aku masih rutin memberi untuk keluarga. Kadang aku bertanya-tanya, sejak kapan sesuatu yang awalnya kulakukan untuk membantu terasa seperti tanggung jawabku sendiri?
 
-## 12 · April 2026
+## 12 · Last Day · April 2026
 
 *Tab pekerjaan ditutup. Kamar tetap sama. Beri jeda sebelum membuka jendela baru.*
 
-> Setelah sekitar lima tahun, aku terkena PHK karena efisiensi perusahaan.
+> Hari itu, suasana di kantor terasa lebih tegang dari biasanya.
+>
+> Beredar kabar bahwa perusahaan berencana mengurangi jumlah karyawan untuk menekan biaya.
+
+*Vian mengangkat kardus dan berjalan ke mesin absen.*
+
+> Beberapa waktu kemudian, perusahaan secara resmi mengumumkan PHK terhadap puluhan karyawan.
+>
+> Namaku pun ada dalam daftar itu.
+
+*Vian berjalan menuju lift.*
+
+> Hari itu genap lima tahun aku bekerja di sini.
+
+*Di dalam lift, Vian menoleh ke arah kantor. Pintu lift menutup.*
+
+> Tak kusangka, hari itu juga menjadi hari terakhirku.
 >
 > Aku masih mengirim lamaran untuk posisi frontend. Sesekali aku main game, baca komik, atau mencoba membuat sesuatu dengan bantuan AI.
 >

@@ -179,10 +179,10 @@ function App(){
      }
    }
  }
- return <main lang={departure?'id':language} className={fighting?'duel':inSchool?'school':scene===last?'college':scene===6?'room':''}>
+ return <main lang={language} className={fighting?'duel':inSchool?'school':scene===last?'college':scene===6?'room':''}>
    <canvas ref={canvas} lang={language} aria-hidden/>
    <header>
-    {fighting?<button className="return-chat" onClick={goBack} aria-label={ending?"Kembali ke pagi":morning?"Kembali ke Pulang":departure?"Kembali ke kerja hybrid":hybrid||mode==='out'?(en?"Back to my first job":"Kembali ke kerja pertama"):working?(en?"Back to the diorama":"Kembali ke diorama"):sim?(en?"Back to selection results":"Kembali ke hasil seleksi"):en?"Back to message":"Kembali ke pesan"}>← <span>{floorLabel(language,ending?10:morning?9:departure?8:hybrid?7:working?6:sim?5:4).toUpperCase()}</span> {ending?"NEXT":morning?"2026":departure?(language==='en'?'HOME':'PULANG'):hybrid?"HYBRID":working?(language==='en'?'WORK':'KERJA'):sim?(language==='en'?'SIMULATION':'SIMULASI'):"BOOTCAMP"}</button>:<button className="logo" aria-label={'Vian Alfalah, '+ui.home} onClick={()=>go(0)}><svg viewBox="0 0 13 10" fill="currentColor"><path d="M1 2h2V1h7v1h2v2h1v5h-1v1h-2V9H9V8H4v1H3v1H1V9H0V4h1z"/><path fill="#1a1337" d="M3 3h1v1h1v1H4v1H3V5H2V4h1zm5 2h1v1H8zm2-2h1v1h-1z"/></svg>VIAN<span>ALFALAH</span></button>}
+    {fighting?<button className="return-chat" onClick={goBack} aria-label={ending?(en?"Back to Day One, Again":"Kembali ke pagi"):morning?(en?"Back to Last Day":"Kembali ke Last Day"):departure?(en?"Back to hybrid work":"Kembali ke kerja hybrid"):hybrid||mode==='out'?(en?"Back to my first job":"Kembali ke kerja pertama"):working?(en?"Back to the diorama":"Kembali ke diorama"):sim?(en?"Back to selection results":"Kembali ke hasil seleksi"):en?"Back to message":"Kembali ke pesan"}>← <span>{floorLabel(language,ending?10:morning?9:departure?8:hybrid?7:working?6:sim?5:4).toUpperCase()}</span> {ending?(en?"THE NEXT CHAPTER":"BAB BERIKUTNYA"):morning?(en?"DAY ONE, AGAIN":"HARI PERTAMA, LAGI"):departure?'LAST DAY':hybrid?"HYBRID":working?(language==='en'?'WORK':'KERJA'):sim?(language==='en'?'SIMULATION':'SIMULASI'):"BOOTCAMP"}</button>:<button className="logo" aria-label={'Vian Alfalah, '+ui.home} onClick={()=>go(0)}><svg viewBox="0 0 13 10" fill="currentColor"><path d="M1 2h2V1h7v1h2v2h1v5h-1v1h-2V9H9V8H4v1H3v1H1V9H0V4h1z"/><path fill="#1a1337" d="M3 3h1v1h1v1H4v1H3V5H2V4h1zm5 2h1v1H8zm2-2h1v1h-1z"/></svg>VIAN<span>ALFALAH</span></button>}
     {hybrid&&!departure&&(!officeMode||miniGame)&&<nav className="office-modes" aria-label={en?'Office mode':'Mode kantor'}>
       <a href="./#hybrid" aria-current={!miniGame?'page':undefined}>{en?'Story':'Cerita'}</a>
       <a href="./?office=roam#hybrid" aria-current={miniGame?'page':undefined}>Mini Game</a>
@@ -222,7 +222,7 @@ function App(){
    </section>
    {(beat===6||beat===5&&messageReady)&&<div aria-live="polite" className="invitation">
      <b>{en?'Message from a friend':'Pesan dari teman'}</b>
-     {en?'Vian, I found a coding bootcamp. Want to apply?':invitation.join(' ')}
+     {invitation[language].join(' ')}
      <button aria-label={beat===5?(en?'Read invitation':'Baca ajakan teman'):(en?'Apply from message':'Daftar dari pesan')} onClick={()=>go(last+beat+1)}/>
    </div>}
    <footer lang={language}>

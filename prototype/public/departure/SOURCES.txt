@@ -19,3 +19,18 @@ https://humanoit.dev/licenses/Unreal-Engine.txt
 Source project in tools/humanoit/Vian-Hands.humanoit. The game-ready export was
 trimmed to the right hand, wrist and 15 finger joints, with cropped textures
 and a medium brown skin tint. The left hand is mirrored at runtime.
+
+cat.glb — supplied in cat-by-sumpitueslag.zip (source/Cat.glb).
+White coat adapted for Floor 08. The archive contains no license file.
+
+figurines.glb — six static miniatures of Yanagi, Bronya, Kafka, Dr. MEI,
+Alexandrina and Moonlit. Posed in Blender, simplified and compressed for
+the bedroom shelves. Original creators, licenses and links in /office/credits.txt.
+
+vian-lap.glb — Floor 09. Lower body, clothing and Mixamo-style skeleton adapted
+from the project's Humanoit game export (mentor.glb) in Blender. Head, arms,
+shoes and original textures omitted. Compressed with gltfpack.
+Humanoit export terms as for vian-hand.glb above.
+
+gameplay.mp4 — Floor 09 laptop display. User-supplied 705fdb45-327e-45a8-86b9-ded8d67a5557.mp4
+encoded as H.264 with no audio track.

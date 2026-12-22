@@ -18,6 +18,7 @@ try {
   })
   page.on('pageerror',error=>{console.error(error);errors.push(error.message)})
   page.on('request',request=>{
+    if(request.url()===base+'/departure/gameplay.mp4')return
     if(/\.(mp4|webm)(\?|$)/i.test(request.url()))errors.push('Unexpected video asset: '+request.url())
   })
   await page.addInitScript(()=>{
@@ -66,7 +67,9 @@ try {
     })
     const typing=activity.filter(m=>m.press>.8)
     assert.ok(typing.some(m=>m.finger<4)&&typing.some(m=>m.finger>=4))
-    assert.ok(activity.some(m=>m.click>.5))
+    const game=activity.filter(m=>m.step===2)
+    assert.ok(game.every(m=>m.mouse===1&&m.finger<4))
+    assert.ok(game.some(m=>m.click>.5)&&game.some(m=>m.press>.8))
     for(const [i,m] of activity.entries()){
       if(m.click>.5)assert.equal(m.mouse,1)
       if(m.finger>=4&&m.press>.1)assert.equal(m.mouse,0)
@@ -95,6 +98,53 @@ try {
         if(a.height<1e-8&&b.height<1e-8)assert.ok(Math.abs(a.z-b.z)<1e-6,'Planted foot slid')
       }
     }
+    const loads=await page.evaluate(async()=>{
+      const {models}=await import('/src/three/officeModels.ts')
+      const {keepsakes}=await import('/src/departure/keepsakes.ts')
+      const m=models(),{pack}=keepsakes(m,m.person(0).root)
+      const positions=[0,4,8].map(start=>[0,2,3.5].map(offset=>pack(start+offset).item.position.toArray()))
+      m.dispose()
+      return positions
+    })
+    for(const [desk,above,inside] of loads){
+      assert.ok(Math.abs(desk[0])>.23&&desk[1]<0,'Item starts on desk')
+      assert.ok(above[1]>0,'Item clears carton rim')
+      assert.ok(Math.abs(inside[0])<.23&&inside[1]<0&&Math.abs(inside[2])<.155,'Item rests in carton')
+    }
+    const aisle=await page.evaluate(async()=>{
+      const {liftWalk}=await import('/src/departure/departure.ts')
+      return Array.from({length:1561},(_,i)=>liftWalk(20+i/60))
+    })
+    assert.equal(aisle[0].routeZ,1.59)
+    assert.ok(aisle[7*60].routeZ<4.5,'Still approaching the reader at 27s')
+    assert.ok(Math.abs(aisle.at(-1).routeZ-7.355)<1e-6)
+    assert.equal(aisle.at(-1).bob,0)
+    for(let i=1;i<aisle.length;i++){
+      const a=aisle[i-1],b=aisle[i],time=20+i/60
+      assert.ok(Math.hypot(b.routeZ-a.routeZ,b.routeX-a.routeX)<.04,'Abrupt change in walking position')
+      assert.ok(Math.abs(b.y-a.y)<.003&&Math.abs(b.roll-a.roll)<.002,'Abrupt carton motion')
+      if(time>=26&&time<=42.65){
+        const reach=b.distance+.078*b.wide-b.z+.16
+        assert.ok(b.routeZ+reach*Math.abs(Math.cos(b.turn))+.23*Math.abs(Math.sin(b.turn))<5.446,'Carton must clear reader even on narrow screens')
+      }
+      if(time>=30&&time<=41){
+        assert.ok(Math.hypot(b.routeX-1.45,b.routeZ-4.73)<1e-6,'Must stop at reader before going through glass doors')
+        assert.equal(b.slide,0)
+      }
+      if(b.routeZ>=4.88&&b.routeZ<=6.44)assert.ok(b.slide>.9&&Math.abs(b.routeX)<.05,'Carton must clear the open doors')
+    }
+    const lid=await page.evaluate(async()=>{
+      const {models}=await import('/src/three/officeModels.ts')
+      const {createLaptop}=await import('/src/departure/nextChapter.ts')
+      const m=models(),laptop=createLaptop(m,m.person(0).root)
+      const heights=[0,.5,1].map(p=>{
+        laptop.open(p)
+        return laptop.edge.getWorldPosition(laptop.edge.position.clone()).y
+      })
+      m.dispose()
+      return heights
+    })
+    assert.ok(lid[0]<lid[1]&&lid[1]<lid[2]&&lid[2]-lid[0]>.26,'Laptop opens from flat to upright')
     // Check the pose change at fixed story positions, independent of playback speed.
     const poses=await page.evaluate(async()=>{
       const {bedroom}=await import('/src/journey/vian.ts')
@@ -559,31 +609,59 @@ try {
         assert.equal(await sim.getByRole('button').count(),0)
         await sim.locator('[data-shot="17"]').waitFor()
         const hand=page.waitForResponse('**/departure/vian-hand.glb')
+        const cat=page.waitForResponse('**/departure/cat.glb')
         await preview('phk')
         await sim.locator('[data-stage="departure"][data-shot="56"]').waitFor()
-        assert.match(await sim.locator('.departure p').innerText(),/PHK/)
+        assert.match(await sim.locator('.departure p').innerText(),/suasana di kantor terasa lebih tegang/)
+        const fur=await (await cat).body()
+        const pet=JSON.parse(fur.toString('utf8',20,20+fur.readUInt32LE(12)))
+        const bones=pet.skins[0].joints.map(i=>pet.nodes[i].name)
+        for(const name of ['Head','Neck','Tail','Tail1','L_Shoulder','R_Shoulder','L_Thigh','R_Thigh','L_Arm','R_Arm','L_Leg','R_Leg'])assert.ok(bones.includes(name),name)
         const glb=await (await hand).body()
         const rig=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)))
         const joints=rig.skins[0].joints.map(i=>rig.nodes[i].name)
         for(const digit of ['Thumb','Index','Middle','Ring','Pinky']){
           for(const n of [1,2,3])assert.ok(joints.includes(digit+n),digit+n)
         }
+        for(const [shot,copy] of [[64,/menekan biaya/],[76,/PHK terhadap puluhan karyawan/],[86,/Namaku pun/],[97,/genap lima tahun/],[107,/hari terakhirku/],[116,/^$/]]){
+          const scene=sim.locator(`[data-stage="departure"][data-shot="${shot}"]`)
+          await scene.waitFor({timeout:16000})
+          assert.match(await scene.innerText(),copy)
+          if(shot<116)assert.ok(await scene.locator('div').evaluate(el=>parseFloat(el.style.animationDuration)>=8))
+        }
+        const lowerBody=page.waitForResponse('**/departure/vian-lap.glb')
         await preview('pagi')
+        const body=await (await lowerBody).body()
+        const lapBones=JSON.parse(body.toString('utf8',20,20+body.readUInt32LE(12))).nodes.map(n=>n.name)
+        for(const side of ['Left','Right'])for(const joint of ['UpLeg','Leg','Foot']){
+          assert.ok(lapBones.includes('mixamorig'+side+joint))
+        }
+        // Reduced motion advances through stills without waiting for input.
+        await sim.locator('[data-stage="morning"][data-shot="105"]').waitFor()
+        assert.equal(await sim.locator('.morning-action').count(),0)
+        assert.match(await sim.locator('.departure p').innerText(),/07\.12/)
         await sim.locator('[data-stage="morning"][data-shot="110"]').waitFor({timeout:16000})
-        assert.match(await sim.locator('.departure p').innerText(),/First day nganggur, nih/)
+        assert.match(await sim.locator('.departure p').innerText(),/Kemarin hari terakhirku di kantor/)
         await preview('ending')
         await sim.locator('[data-shot="155"]').waitFor()
+        await sim.locator('[data-shot="162"]').waitFor()
         assert.match(await sim.locator('.echo').innerText(),/bootcamp coding/)
-        const hire=sim.getByRole('link',{name:'Hire Me'})
-        await sim.locator('[data-shot="160"]').waitFor()
+        await sim.locator('[data-shot="170"]').waitFor()
+        assert.match(await sim.locator('.departure p').innerText(),/Masih ada yang kuperjuangkan/)
+        assert.equal(await sim.locator('.memories').count(),0)
+        assert.equal(await sim.locator('.echo').count(),0)
+        await sim.locator('[data-shot="177"]').waitFor()
+        await sim.locator('[data-shot="183"]').waitFor()
+        assert.match(await sim.locator('.departure p').innerText(),/pesan berikutnya datang darimu/)
         assert.equal(await sim.locator('.finale').count(),0)
         await sim.getByRole('heading',{name:'Help Me Level Up'}).waitFor()
-        await hire.waitFor()
-        assert.equal(await hire.getAttribute('href'),'https://vian-alfalah-portfolio.pages.dev/')
-        assert.equal(await sim.locator('.echo').count(),0)
+        const finale=sim.locator('.finale')
+        assert.equal(await finale.getByRole('link',{name:'Hubungi saya'}).getAttribute('href'),'mailto:vianalfalah248@gmail.com')
+        assert.equal(await finale.getByRole('link',{name:'Lihat portofolio'}).getAttribute('href'),'https://vian-alfalah-portfolio.pages.dev/')
+        assert.equal(await finale.getByRole('link',{name:'Ulangi cerita'}).getAttribute('href'),'./')
         await click('Kembali ke pagi')
         await sim.locator('[data-shot="100"]').waitFor()
-        await click('Kembali ke Pulang')
+        await click('Kembali ke Last Day')
         await sim.locator('[data-stage="departure"][data-shot="56"]').waitFor()
         await click('Kembali ke kerja hybrid')
         await sim.locator('[data-stage="hybrid"]').waitFor()
@@ -609,6 +687,12 @@ try {
   await at(0)
   await preview('')
   await collected(2,3,4,6)
+  if(width===1280){
+    await preview('pagi')
+    await click('Matikan alarm')
+    await page.locator('[data-stage="morning"][data-shot="105"]').waitFor()
+    assert.match(await page.locator('.departure p').innerText(),/07\.12/)
+  }
   if(width===320){
     await preview('vian')
     await page.getByRole('heading',{name:'PASAR TUTUP'}).waitFor()

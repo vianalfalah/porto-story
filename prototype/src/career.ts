@@ -40,4 +40,7 @@ export const college=[
   id:{words:['PESAN','BARU'],copy:'Seorang teman mengajakku ikut bootcamp pemrograman. Aku memutuskan untuk mencoba.',action:'Coba daftar'},
   en:{words:['NEW','MESSAGE'],copy:'A friend sent me a message about a coding bootcamp. I decided to give it a try.',action:'Apply now'}}
 ]
-export const invitation=['Vian, ada bootcamp coding nih.','Mau coba daftar?']
+export const invitation={
+ id:['Vian, ada bootcamp coding nih.','Mau coba daftar?'],
+ en:['Vian, I found a coding bootcamp.','Want to apply?']
+}

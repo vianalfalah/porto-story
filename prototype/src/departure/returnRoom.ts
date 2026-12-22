@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {createLaptop} from './nextChapter'
 import {invitation} from '../career'
 import {group,models} from '../three/officeModels'
 
@@ -103,29 +104,53 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
  const back=group(parent,0,0,-5.65)
  // Keep a real opening for the sun, including the mullions and curtains.
  const slab=new T.BoxGeometry()
- for(const [x,y,w,h] of [[-1.5,1.48,1.52,2.96],[2.02,1.48,.46,2.96],[.53,.504,2.54,1.008],[.53,2.762,2.54,.404]]){
+ for(const [x,y,w,h] of [[-1.25,1.48,2.02,2.96],[2.14,1.48,.22,2.96],[.895,.504,2.27,1.008],[.895,2.762,2.27,.404]]){
    mesh(back,slab,wall,x,y,-.06,w,h,.11)
  }
  box(back,trim,0,.065,.023,4.4,.13,.06)
- box(back,trim,.53,1.786,.018,2.65,1.68,.062).castShadow=false
+ box(back,trim,.895,1.786,.018,2.39,1.68,.062).castShadow=false
  const dusk=skyline('dusk'),morning=skyline('morning')
- const stars=print(back,skyline('night'),.53,1.786,.053,2.53,1.56).material
+ const stars=print(back,skyline('night'),.895,1.786,.053,2.26,1.56).material
  stars.transparent=true;stars.depthWrite=false
- const sky=print(back,dusk,.53,1.786,.052,2.53,1.56).material as T.MeshBasicMaterial
- box(back,oak,.53,1.802,.067,.047,1.57,.046)
- box(back,oak,.53,2.22,.067,2.53,.044,.046)
- box(back,oak,.53,.95,.092,2.8,.062,.201)
- cyl(back,brass,.53,2.707,.136,.014,3.16).rotation.z=pi/2
+ let rain:T.Mesh|undefined
+ function drizzle(time:number){
+   if(!rain){
+     const streaks=art(512,512,c=>{
+       c.strokeStyle='#bedaff'
+       for(let i=0;i<350;i++){
+         const x=rnd()*512,y=rnd()*512,h=3+rnd()*16
+         c.globalAlpha=.08+rnd()*.32
+         c.beginPath();c.moveTo(x,y);c.lineTo(x-2,y+h);c.stroke()
+       }
+     })
+     streaks.wrapT=T.RepeatWrapping
+     rain=print(back,streaks,.895,1.786,.06,2.26,1.56)
+     Object.assign(rain.material,{transparent:true,depthWrite:false})
+     rain.renderOrder=1
+   }
+   const material=rain.material as T.MeshBasicMaterial
+   screenLight.intensity=.105*T.MathUtils.smootherstep(time,0,3)
+   material.map!.offset.y=time*.74
+   material.opacity=T.MathUtils.smootherstep(time,0,2)
+ }
+ const sky=print(back,dusk,.895,1.786,.052,2.26,1.56).material as T.MeshBasicMaterial
+ box(back,oak,.895,1.802,.067,.047,1.57,.046)
+ box(back,oak,.895,2.22,.067,2.26,.044,.046)
+ box(back,oak,.895,.95,.092,2.52,.062,.201)
+ cyl(back,brass,.895,2.707,.136,.014,2.58).rotation.z=pi/2
  for(const s of [-1,1]){
-   const curtain=new T.PlaneGeometry(.64,1.92,68,32)
+   const curtain=new T.PlaneGeometry(.47,1.92,68,32)
    const p=curtain.attributes.position
    for(let i=0;i<p.count;i++){
      const x=p.getX(i),y=p.getY(i),tie=Math.exp(-((y+.21)**2)*9)
      p.setXYZ(i,x*(1-.52*tie)+s*.099*tie,y,.063*Math.sin(47*x+y*.48)*(1-.54*tie))
    }
    curtain.computeVertexNormals()
-   mesh(back,curtain,'#a74842',.53+s*1.31,1.74,.17)
-   box(back,oak,.53+s*1.409,1.53,.179,.33,.069,.125,true)
+   mesh(back,curtain,new T.MeshStandardMaterial({color:'#923e3a',roughness:.95,side:T.DoubleSide}),.895+s*1.09,1.74,.17)
+   for(let i=-2;i<=2;i++){
+     mesh(back,new T.TorusGeometry(.034,.005,6,18),brass,.895+s*1.09+i*.099,2.69,.136).rotation.y=pi/2
+   }
+   oval(back,brass,.895+s*1.19,1.53,.17,.29,.048,.122)
  }
  const falloff=art(128,128,c=>{
    const halo=c.createRadialGradient(64,64,0,64,64,64)
@@ -142,7 +167,7 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
    oval(back,glow,x,y-.063,z,.042,.06,.042)
    mesh(back,glowPlane,haze,x,y-.063,z+.032,.267,.267)
  }
- const clock=group(back,-1.41,2.12,.058)
+ const clock=group(back,-1.07,2.03,.058)
  for(const [r,z,c] of [[.257,0,trim],[.232,.017,cream]] as const)cyl(clock,c,0,0,z,r,.046).rotation.x=pi/2
  for(let i=0;i<12;i++)box(clock,trim,.194*Math.sin(i*pi/6),.194*Math.cos(i*pi/6),.041,.012,.028,.006).rotation.z=-i*pi/6
  const minute=group(clock),hour=group(clock)
@@ -167,7 +192,8 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
  })
  box(rug,'#612b37',0,.008,0,2.67,.016,2.46)
  mesh(rug,new T.PlaneGeometry(2.67,2.46),new T.MeshStandardMaterial({map:carpet,roughness:1}),0,.018,0).rotation.x=-pi/2
- const bed=group(parent,1.387,0,-4.297)
+ const bed=group(parent,1.443,0,-4.277)
+ bed.scale.x=.94
  shadow(bed,0,0,2.6,3.3,.023)
  box(bed,walnut,0,.231,0,1.54,.33,2.31)
  box(bed,walnut,0,.57,-1.154,1.55,.65,.094)
@@ -203,10 +229,11 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
    for(let i=0;i<36000;i++){c.fillStyle=rnd()>.5?'#1b31511e':'#f5f3fa18';c.fillRect(rnd()*512,rnd()*512,1,2)}
  })
  mesh(bed,duvet,new T.MeshStandardMaterial({map:weave,side:T.DoubleSide}),0,0,0)
- box(parent,walnut,.168,.328,-5.158,.681,.639,.616)
+ const nightstand=group(parent,.315,0,-5.155)
+ box(nightstand,walnut,0,.328,0,.63,.639,.616)
  for(const y of [.199,.491]){
-   box(parent,oak,.168,y,-4.842,.62,.263,.033)
-   box(parent,brass,.168,y,-4.81,.117,.021,.043)
+   box(nightstand,oak,0,y,.316,.574,.263,.033)
+   box(nightstand,brass,0,y,.348,.117,.021,.043)
  }
  const linen=art(64,128,c=>{
    const light=c.createLinearGradient(0,0,0,128)
@@ -223,35 +250,40 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
    mesh(parent,glowPlane,haze,x,y+.359,z+.162,.97,.97)
    light(x,y+.305,z+.089,2,3.17)
  }
- lamp(.028,.648,-5.192)
- for(let j=0;j<3;j++)box(parent,j%2?'#33716c':trim,.316,.679+j*.054,-5.116,.217,.052,.275).rotation.y=.071*j
- const desk=group(parent,-2.19,0,-3.91,pi/2)
+ lamp(.16,.648,-5.192)
+ for(let j=0;j<3;j++)box(nightstand,j%2?'#33716c':trim,.135,.679+j*.054,.02,.217,.052,.275).rotation.y=.071*j
+ const desk=group(parent,-2.19,0,-3.38,pi/2)
  box(desk,walnut,0,.767,.41,2.28,.072,.806)
  for(const s of [-1,1])box(desk,trim,s*1.01,.369,.412,.094,.74,.705)
+ const leather=art(1024,512,c=>{
+   c.fillStyle='#282b38';c.fillRect(0,0,1024,512)
+   for(let i=0;i<65000;i++){
+     c.fillStyle=i%2?'#00000023':'#ffebd11a';c.fillRect(rnd()*1024,rnd()*512,2,1)
+   }
+   c.strokeStyle='#a18a71';c.lineWidth=1.4;c.setLineDash([5,4])
+   c.beginPath();c.roundRect(10,10,1004,492,16);c.stroke()
+ })
  box(desk,dark,0,.808,.491,1.149,.012,.556)
- const desktop=group(desk)
- box(desktop,metal,0,.84,.247,.334,.043,.264)
- box(desktop,metal,0,1.05,.246,.063,.442,.061)
- box(desktop,'#151922',0,1.219,.301,.96,.56,.059)
- const screen=new T.MeshStandardMaterial({color:'#101621',metalness:.29,roughness:.19})
- box(desktop,screen,0,1.221,.333,.928,.514,.006)
- box(desktop,metal,.012,.829,.628,.464,.031,.161)
- for(let i=0;i<5;i++)for(let j=-7;j<=7;j++){
-   if(i===4&&j!==0&&Math.abs(j)<4)continue
-   box(desktop,dark,.012+j*.029,.85,.568+.03*i,i===4&&j===0?.2:.026,.013,.024)
- }
- shadow(desktop,.012,.628,.66,.26,.816)
- shadow(desktop,0,.247,.58,.36,.816)
+ mesh(desk,new T.PlaneGeometry(1.148,.555),new T.MeshStandardMaterial({map:leather,roughness:.82,bumpMap:leather,bumpScale:.0005}),0,.8141,.491).rotation.x=-pi/2
+ const laptop=createLaptop(m,desk)
+ const screenLight=new T.PointLight('#94bfff',0,.94)
+ screenLight.position.set(0,1.06,.56)
+ desk.add(screenLight)
+ const lock=laptop.screen.image.getContext('2d')!
+ lock.drawImage(dusk.image,0,0,1152,720)
+ lock.fillStyle='#ffffff'
+ lock.font='500 108px sans-serif'
+ lock.textAlign='center'
+ lock.fillText('17:32',576,247)
+ laptop.open(0)
  const mouse=group(desk,.3553,.815,.5897)
  oval(mouse,metal,0,.019,0,.078,.042,.121)
  oval(mouse,dark,0,.01,0,.078,.022,.116)
  box(mouse,dark,0,.038,-.017,.003,.002,.034)
  oval(mouse,'#adc4d8',0,.04,-.023,.009,.01,.023)
  shadow(mouse,0,0,.14,.17,.001)
- const mug=m.mug(desk,.822,.805,.601,cream)
- shadow(mug,0,0,.21,.185,.001)
  shadow(desk,0,.41,3.05,1.65,.024)
- lamp(-1.862,.804,-4.741)
+ lamp(-1.91,.804,desk.position.z-.89)
  const seat=group(desk,0,0,1.2,-.316)
  shadow(seat,0,0,1.26,1.06,.023)
  box(seat,dark,0,.48,0,.56,.128,.51,true)
@@ -263,25 +295,55 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
    oval(spoke,dark,0,.067,.314,.085,.09,.094)
  }
  const loader=new T.TextureLoader()
- for(const [i,name] of ['portrait-witch','portrait-wink','portrait'].entries()){
-   const x=(i-1)*.689,h=i===2?.87:.59
-   box(desk,trim,x,2.013,.035,.65,h+.061,.041)
-   const tex=loader.load('/time-skip/'+name+'-3.webp')
-   tex.colorSpace=T.SRGBColorSpace
-   const picture=print(desk,tex,x,2.013,.057,.591,h)
-   if(picture.material instanceof T.MeshBasicMaterial)picture.material.color.setScalar(.655)
+ for(const [i,name] of ['portrait','portrait-wink','portrait-witch'].entries()){
+   const x=-1.445+i*.707,h=i===0?.87:.59
+   box(desk,walnut,x,2.013,.035,.675,h+.084,.047)
+   box(desk,brass,x,2.013,.055,.627,h+.036,.009)
+   box(desk,cream,x,2.013,.057,.615,h+.024,.008)
+   const tex=loader.load('/time-skip/'+name+'-4.webp')
+   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
+   const picture=print(desk,tex,x,2.013,.062,.591,h)
+   if(picture.material instanceof T.MeshBasicMaterial)picture.material.color.setScalar(.82)
  }
- const books=group(desk,-.916)
+ // Same left-to-right order as the earlier room, facing into the room.
+ const bookcase=group(desk,-1.68)
+ box(bookcase,walnut,0,.528,.22,.98,1.05,.43)
+ const covers=['#ce7750','#32656a','#d9b375','#303d58','#8e4851']
+ for(let shelf=0;shelf<3;shelf++){
+   const y=.08+shelf*.324
+   box(bookcase,dark,0,y+.14,.436,.894,.288,.012)
+   for(let j=0;j<10-shelf;j++){
+     const h=.17+.025*((j*3+shelf)%5)
+     box(bookcase,covers[(shelf+j)%5],-.398+j*.084,y+h/2,.463,.078,h,.124)
+     box(bookcase,cream,-.398+j*.084,y+h*.74,.526,.065,.012,.003)
+   }
+ }
+ box(bookcase,oak,0,1.079,.255,1.05,.052,.52)
+ for(const y of [1.53,2.24]){
+   box(desk,walnut,1.28,y,.165,1.47,.045,.304)
+   for(let i=0;i<3;i++){
+     const base=group(desk,.82+i*.46,y+.023,.17)
+     cyl(base,metal,0,.012,0,.12,.024)
+     cyl(base,brass,0,.024,0,.115,.004)
+     cyl(base,dark,0,.029,0,.112,.007)
+   }
+ }
+ for(const [i,color] of ['#ffca6b','#81dfd2','#ff8976'].entries()){
+   const note=group(desk,-.77+.22*i,1.38-.061*(i%2),.037)
+   note.rotation.z=.09-i*.083
+   box(note,color,0,0,0,.17,.165,.006)
+   box(note,cream,0,.078,.006,.062,.027,.003)
+   for(let j=0;j<3;j++)box(note,dark,-.01,.025-j*.03,.004,j===2?.064:.11,.006,.001)
+ }
+ const books=group(bookcase,.183,0,.089)
  for(let j=0;j<3;j++){
-   const book=group(books,0,.832+j*.061,.161,.19*Math.sin(j*3.43))
-   box(book,['#1d4a56','#c3783b','#8a4136'][j],0,0,0,.207,.058,.281)
+   const book=group(books,0,1.135+j*.061,.161,.19*Math.sin(j*3.43))
+   box(book,covers[j],0,0,0,.207,.058,.281)
    box(book,'#eadabb',0,0,.004,.193,.045,.28)
-   box(book,brass,.061,-.004,.147,.026,.004,.042)
  }
- shadow(books,0,.161,.4,.51,.805)
  const plant=group(parent,-.735,0,-5.105)
  shadow(plant,0,0,.77,.7)
- shadow(parent,.168,-5.11,1.32,1.16)
+ shadow(nightstand,0,.045,1.32,1.16)
  mesh(plant,new T.CylinderGeometry(.201,.148,.37,28),oak,0,.185,0)
  cyl(plant,trim,0,.355,0,.211,.054)
  for(let i=0;i<22;i++){
@@ -292,16 +354,11 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
    oval(leaf,['#305335','#46814a','#668954'][i%3],0,h*.464,0,.143,h,.049)
  }
  const lit=new T.Color('#ffdf9d'),off=new T.Color('#65585a')
- function setupLaptop(){
-   desktop.visible=false
-   books.position.set(-.38,0,.105)
-   mug.position.set(.414,.815,.369)
-   const pot=plant.clone()
-   books.add(pot)
-   pot.scale.setScalar(.235)
-   pot.position.set(0,.983,.161)
- }
- return {handle,seat,desk,mouse,setupLaptop,lighting(night:number,day:boolean,lights:number,elapsed=0){
+ const pot=plant.clone()
+ bookcase.add(pot)
+ pot.scale.setScalar(.32)
+ pot.position.set(-.216,1.106,.231)
+ return {handle,seat,desk,mouse,laptop,drizzle,lighting(night:number,day:boolean,lights:number,elapsed=0){
    sky.map=day&&night<.45?morning:dusk
    stars.opacity=night;stars.visible=night>0
    glow.color.lerpColors(off,lit,lights)
@@ -318,8 +375,11 @@ export function returnRoom(m:ReturnType<typeof models>,parent:T.Group){
 }
 
 // The phone and wrist move together in the viewer's frame.
-export function wakePhone(m:ReturnType<typeof models>,parent:T.Group){
+export function wakePhone(m:ReturnType<typeof models>,parent:T.Group,en:boolean){
  const phone=group(parent)
+ const glow=new T.PointLight('#d6e5ff',.002,.16)
+ glow.position.set(0,0,.055)
+ phone.add(glow)
  const wallpaper=(time:string)=>m.art(468,984,c=>{
    const sky=c.createLinearGradient(0,0,0,984)
    sky.addColorStop(0,'#163253');sky.addColorStop(.54,'#e38b78');sky.addColorStop(1,'#ffe8af')
@@ -339,21 +399,27 @@ export function wakePhone(m:ReturnType<typeof models>,parent:T.Group){
  m.box(phone,m.metal,0,0,0,.078,.16,.009)
  m.box(phone,'#0e1118',0,0,.003,.077,.159,.004)
  m.box(phone,m.metal,.039,.025,0,.002,.02,.004)
- const screen=m.print(phone,wallpaper(wakeTime),0,0,.0052,.072,.151)
+ const clock=wallpaper(wakeTime)
+ const alarm=wallpaper(wakeTime)
+ const face=alarm.image.getContext('2d')!
+ face.fillStyle='#fff8ed';face.font='bold 36px sans-serif';face.textAlign='center'
+ face.fillText('ALARM',234,362)
+ face.fillStyle='#151f3b';face.beginPath();face.roundRect(60,408,362,112,56);face.fill()
+ face.fillStyle='#ffde9b';face.fillText(en?'Stop':'Matikan',230,478)
+ const screen=m.print(phone,alarm,0,0,.0052,.072,.151)
  const material=screen.material as T.MeshBasicMaterial
  let lock:T.CanvasTexture,chat:T.CanvasTexture,last=-1
+ const [first,second]=invitation[en?'en':'id']
  function messages(t:number){
    if(!lock){
      lock=wallpaper('21:12')
      chat=m.art(468,984,()=>{})
      material.map=lock
    }
+   const brightness=1-T.MathUtils.smootherstep(t,43.8,44.66)
+   glow.intensity=.009*brightness
+   material.color.setScalar(brightness)
    if(t<40)return
-   if(t>=44.04){
-     screen.visible=false
-     return
-   }
-   material.color.setScalar(1-T.MathUtils.smootherstep(t,43.77,44.04))
    const frame=Math.floor(Math.min(2.1,t-40)*24)
    if(frame===last)return
    last=frame
@@ -370,10 +436,10 @@ export function wakePhone(m:ReturnType<typeof models>,parent:T.Group){
    c.drawImage(lock.image,0,0)
    if(open<1){
      c.save()
-     c.translate(0,365*ease(t,40,40.52)-120)
+     c.translate(0,528*ease(t,40,40.52)-120)
      panel(20,0,428,117,26,'#14223af5')
-     label('Teman  ·  Pesan',44,43,27,'#97ecdc')
-     label(invitation[0].split(' coding')[0]+'…',44,86,26)
+     label(en?'Friend  ·  Messages':'Teman  ·  Pesan',44,43,27,'#97ecdc')
+     label(en?'Vian, I found a coding…':'Vian, ada bootcamp…',44,86,26)
      c.restore()
    }
    if(open>0){
@@ -389,20 +455,20 @@ export function wakePhone(m:ReturnType<typeof models>,parent:T.Group){
      panel(89,102,36,25,7,'#183349')
      panel(93,122,8,9,2,'#183349')
      for(let i=0;i<3;i++)panel(96+9*i,112,5,5,2,'#84e1d4')
-     label('Pesan',164,130,38)
+     label(en?'Messages':'Pesan',164,130,38)
      c.textAlign='center'
-     label('Teman  ·  2020',234,237,26,'#bfc9e3')
+     label(en?'Friend  ·  2020':'Teman  ·  2020',234,237,26,'#bfc9e3')
      c.textAlign='left'
      panel(20,276,368,126,26,'#314361')
-     const split=invitation[0].indexOf('bootcamp')
-     label(invitation[0].slice(0,split),42,325,32)
-     label(invitation[0].slice(split),42,368,32)
+     const split=first.indexOf(en?'coding':'bootcamp')
+     label(first.slice(0,split),42,325,32)
+     label(first.slice(split),42,368,32)
      c.globalAlpha=ease(t,41.66,42.03)
      panel(20,417,319,81,26,'#314361')
-     label(invitation[1],42,468,32)
+     label(second,42,468,32)
      c.globalAlpha=1
      panel(24,853,420,80,40,'#24324b')
-     label('Tulis pesan…',55,903,28,'#bfc9e3')
+     label(en?'Message…':'Tulis pesan…',55,903,28,'#bfc9e3')
      panel(370,862,62,62,31,'#83e4ce')
      label('↑',386,905,37,'#122a42')
      panel(159,956,150,7,4,'#fff7e5')
@@ -410,5 +476,5 @@ export function wakePhone(m:ReturnType<typeof models>,parent:T.Group){
    }
    chat.needsUpdate=true
  }
- return {phone,messages}
+ return {phone,messages,wake(stopped:boolean){material.map=stopped?clock:alarm}}
 }

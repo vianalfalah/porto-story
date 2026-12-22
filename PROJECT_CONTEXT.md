@@ -26,7 +26,8 @@ Lihat [README](README.md) untuk instalasi, pengujian, dan lokasi aset. Jalur ber
 | Kerja dari rumah | `home/` |
 | Kantor, Mini Game, dan eksperimen Lantai 07 | `office/` |
 | Model dan animasi 3D lintas adegan | `three/` |
-| Kepulangan dan penutup | `departure/` |
+| Linimasa dan narasi Lantai 07–10 | `office/Hybrid.tsx` |
+| Adegan 3D Lantai 08–10, kamar, tangan Vian dan kucing | `departure/` |
 
 ## Keputusan yang perlu dipertahankan
 
@@ -34,4 +35,4 @@ Lihat [README](README.md) untuk instalasi, pengujian, dan lokasi aset. Jalur ber
 - Pilihan ID/EN di awal tersimpan di `life-in-levels-language`. Periksa juga tulisan di dalam dunia 3D, tombol, dan label aksesibilitas. Data koleksi dan motif layangan memakai `life-in-levels-v1`.
 - Sinkronkan narasi dengan tindakan karakter. Satu gestur scroll sebaiknya memajukan satu adegan. Periksa arah mundur, keyboard, sentuhan, dan mode pengurangan gerak.
 - Jaga kesinambungan kamar, kucing, pakaian, dan tokoh. Periksa titik kontak tangan dengan benda dari beberapa sudut.
-- Saat diminta video, preferensi terakhir Vian adalah satu bahasa dan file terkompresi. Ekspor terakhir yang dibahas memakai bahasa Indonesia untuk Lantai 04–05.
+- Buat video hanya jika Vian memintanya secara eksplisit. Gunakan satu bahasa per video dan kompres hasil ekspor.

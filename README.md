@@ -12,7 +12,14 @@ npm ci
 npm run dev
 ```
 
-Buka [halaman awal](http://127.0.0.1:5189/), [Cerita Lantai 07](http://127.0.0.1:5189/#hybrid), atau [Mini Game kantor](http://127.0.0.1:5189/?office=roam#hybrid). Kalau port 5189 terpakai, ikuti alamat yang dicetak Vite.
+Buka [halaman awal](http://127.0.0.1:5189/) untuk memilih bahasa. Pilihan bahasa tetap berlaku saat membuka tautan langsung. Jika port 5189 terpakai, gunakan port yang ditampilkan Vite.
+
+| Lantai | Pratinjau lokal |
+| --- | --- |
+| 07 | [Cerita Hybrid](http://127.0.0.1:5189/#hybrid) · [Mini Game kantor](http://127.0.0.1:5189/?office=roam#hybrid) |
+| 08 | [Last Day](http://127.0.0.1:5189/#phk) |
+| 09 | [Hari Pertama, Lagi / Day One, Again](http://127.0.0.1:5189/#pagi) |
+| 10 | [Bab Berikutnya / The Next Chapter](http://127.0.0.1:5189/#ending) |
 
 ## Pengujian dan build
 
@@ -44,8 +51,9 @@ Untuk rilis, jalankan `npm run build` di `prototype/`. Perintah ini memeriksa Ty
 
 Mulai dari [konteks dan peta kode](PROJECT_CONTEXT.md), [progres tiap lantai](FLOOR_PROGRESS.md), dan [langkah berikutnya](NEXT_STEPS.md). [Naskah](NASKAH.md) masih berupa draf. Nomor bab dan nomor lantai berbeda.
 
-Git menyertakan [kredit karakter kantor](prototype/public/office/credits.txt) dan [sumber aset kepulangan](prototype/public/departure/SOURCES.txt). Simpan cadangan terpisah untuk file lokal berikut.
+Git menyertakan [kredit karakter kantor](prototype/public/office/credits.txt) dan [sumber aset Lantai 08–10](prototype/public/departure/SOURCES.txt). Simpan cadangan terpisah untuk file lokal berikut.
 
 - `local/office/` berisi sembilan model master yang dibutuhkan untuk menjalankan `npm run pack:office` dari `prototype/`. Perintah ini menulis ulang kedua varian model di `public/office/`.
+- `local/cat/` menyimpan model asli kucing. Versi yang dipakai game ada di `prototype/public/departure/cat.glb`.
 - `local/archives/`, `local/releases/`, `local/concepts/`, dan `local/reviews/` menyimpan arsip lama, paket rilis, konsep, dan rekaman.
 - File kerja Blender dan hasil render di samping skrip `tools/blender/` juga diabaikan Git.

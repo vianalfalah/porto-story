@@ -39,19 +39,20 @@ export function keepsakes(m:ReturnType<typeof models>,parent:T.Group){
  }
 
  // Stacked books support the contents, with exposed pages and cloth bindings.
+ const books=group(parent,0,-.209,0)
  function book(x:number,y:number,z:number,w:number,h:number,d:number,color:string,yaw=0){
-   const b=group(parent,x,y,z,yaw)
+   const b=group(books,x,y+.209,z,yaw)
    box(b,'#edddc2',0,h/2,0,w-.005,h-.004,d-.006)
    for(const side of [.001,h-.001])box(b,color,0,side,0,w,.002,d)
    box(b,color,-w/2+.002,h/2,0,.004,h,d,true)
    return b
  }
- book(0,-.209,0,.43,.057,.278,'#273947')
- book(0,-.152,0,.432,.069,.279,'#a45439')
- book(-.091,-.083,0,.234,.026,.252,'#29526a',.043)
- book(.125,-.083,.011,.158,.03,.226,'#355b57',-.045)
- book(-.073,-.057,.053,.249,.024,.162,'#b64629',.033)
- const journal=book(-.077,-.033,.043,.237,.025,.158,'#283347',-.068)
+ book(0,-.209,.036,.37,.057,.211,'#273947')
+ book(0,-.152,.036,.37,.069,.211,'#a45439')
+ book(-.085,-.083,.01,.206,.026,.226,'#29526a',.043)
+ book(.116,-.083,.038,.145,.03,.184,'#355b57',-.045)
+ book(-.073,-.057,.053,.23,.024,.162,'#b64629',.033)
+ const journal=book(-.074,-.033,.043,.228,.025,.158,'#283347',-.068)
  box(journal,'#c69e59',.09,.026,0,.009,.001,.157)
  box(journal,'#c69e59',.09,.012,.079,.009,.025,.002)
 
@@ -94,7 +95,7 @@ export function keepsakes(m:ReturnType<typeof models>,parent:T.Group){
 
  // Files rest on the bottom, behind the notebook and the badge.
  for(let i=0;i<3;i++){
-   const folder=group(parent,.056,-.209,-.121+i*.023)
+   const folder=group(parent,.056,-.209,-.132+i*.023)
    const h=[.315,.3,.276][i],cover=['#95502d','#357572','#202c44'][i]
    mesh(folder,new T.BoxGeometry(.237,h-.004,.015),'#ebdeca',0,h/2,0)
    const sheet=new RoundedBoxGeometry(.246,h,.002,1,.0007)
@@ -122,4 +123,21 @@ export function keepsakes(m:ReturnType<typeof models>,parent:T.Group){
  mesh(badge,new T.PlaneGeometry(.099,.075),new T.MeshStandardMaterial({map:id}),0,0,.0026)
  box(badge,metal,0,.044,0,.014,.015,.009)
  line(badge,'#158886',.004,[0,.047,0],[-.036,.053,.006],[-.057,.031,.014],[-.063,-.021,.028],[-.074,-.06,.058],[-.098,-.069,.074],[-.093,-.049,.04],[-.079,.015,.011],[-.055,.055,.004],[0,.048,.001])
+ const items=[books,planter,mug]
+ const packed=items.map(item=>item.position.clone())
+ const desk=[new T.Vector3(-.47,-.215,.012),new T.Vector3(-.325,-.215,-.185),new T.Vector3(.36,-.215,.033)]
+ function pack(seconds:number){
+   // Each item clears the rim before crossing it. Sample all three for reduced-motion stills.
+   const {smootherstep:ease,lerp,clamp}=T.MathUtils
+   const index=clamp(Math.floor(seconds/4),0,2)
+   items.forEach((item,i)=>{
+     const time=seconds-4*i
+     item.position.lerpVectors(desk[i],packed[i],ease(time,1.35,2.53))
+     const top=i===0?.05:.085
+     item.position.y=lerp(desk[i].y,top,ease(time,.85,1.59))+
+       (packed[i].y-top)*ease(time,2.3,3.13)
+   })
+   return {item:items[index],side:index===1?-1:index===2?1:0,time:seconds-index*4}
+ }
+ return {badge,pack}
 }

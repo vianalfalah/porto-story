@@ -38,14 +38,15 @@ Perbaikan terakhir menyentuh [workDesk.ts](prototype/src/home/workDesk.ts), [stu
 ## Lantai 07–10 · Sudah ada dalam aplikasi
 
 - **07 · [Hybrid](http://127.0.0.1:5189/#hybrid)** — [Mini Game](http://127.0.0.1:5189/?office=roam#hybrid) menyediakan eksplorasi kantor dan lima rekan yang bisa disapa. Mode Cerita memakai alur 3D otomatis dengan lima karakter berproporsi dewasa, pertemuan langsung, diskusi, rapat, rehat kopi, dan kerja jarak jauh. Narasi kantor tersedia dalam ID/EN. Eksperimen [visual novel](http://127.0.0.1:5189/?office=2d#hybrid) dan [eksplorasi chibi](http://127.0.0.1:5189/?office=3d#hybrid) tetap tersedia. Di versi chibi, dekati senior untuk mengobrol atau meja kanan untuk melanjutkan cerita otomatis.
-- **08 · [Pulang](http://127.0.0.1:5189/#phk)** — PHK, keluar kantor membawa kardus, kembali ke kamar. Kode menyebut “Awal 2026”, sedangkan bab 12 naskah menyebut April 2026. Jangan menambahkan kepastian bulan tanpa konfirmasi.
-- **09 · [Pagi](http://127.0.0.1:5189/#pagi)** — Hari pertama menganggur, proyek lepas, melamar kerja, belajar AI dan membuat gim portofolio.
-- **10 · [Penutup](http://127.0.0.1:5189/#ending)** — Pesan lama, kembali ke laptop, tautan portofolio dan ulangi cerita.
+- **08 · [Last Day](http://127.0.0.1:5189/#phk)** — 96 detik dari sudut pandang Vian. Narasi ID/EN berakhir di lift. Puluhan orang kena PHK tepat saat Vian genap lima tahun bekerja. Monitor padam, Vian mengemas buku, pot kecil, dan gelas berisi pulpen, berjalan membawa kardus ke pintu, absen pulang terakhir, memasukkan kartu ke kardus, menuju lift, lalu duduk membuka laptop di kamar sebelum kucing putihnya menghampiri. Kode menyebut “Awal 2026”, sedangkan bab 12 naskah menyebut April 2026. Jangan menambahkan kepastian bulan tanpa konfirmasi.
+- **09 · [Hari Pertama, Lagi / Day One, Again](http://127.0.0.1:5189/#pagi)** — Vian mematikan alarm pukul 07.12 sambil berbaring, duduk di tepi kasur, berdiri dan berjalan ke meja tanpa potongan kamera. Gerak kaki memakai rig Humanoit dalam `vian-lap.glb`. Saat bermain, tangan kanan menggerakkan mouse dan tangan kiri menekan tombol. Layar laptop memutar `gameplay.mp4` selama 19 detik tanpa audio. Di kamar yang sama dengan Lantai 08, ia mengerjakan proyek lepas, mengikuti wawancara, bermain gim hingga malam, menerima kabar kontrak berakhir dan mengingat cicilan. Ia kembali melamar, belajar AI, lalu menjalankan Life in Levels. Empat tombol opsional meneruskan adegan secara otomatis setelah tiga detik.
+- **10 · [Bab Berikutnya / The Next Chapter](http://127.0.0.1:5189/#ending)** — Penutup 32 detik di kamar Lantai 09. Vian menoleh ke jendela saat hujan, membaca kembali ajakan bootcamp tahun 2020, meletakkan HP, lalu mengelus kucing putih di meja. Layar akhir menyediakan email kerja, portofolio dan ulang cerita.
 
-Narasi 08–10 masih dominan bahasa Indonesia. Arah grafis sinematik dan semi-realistis untuk tahap akhir masih usulan. Bab 11 tentang cicilan dan keinginan yang tertunda belum menjadi adegan tersendiri.
+Narasi 08–10, pesan di HP dan tombol penutup tersedia dalam bahasa Indonesia dan Inggris. Arah grafis sinematik dan semi-realistis untuk tahap akhir masih usulan. Bab 11 tentang cicilan dan keinginan yang tertunda belum menjadi adegan tersendiri.
 
 ## Verifikasi terakhir
 
-- Instalasi dari lockfile dan build berhasil dari salinan yang hanya berisi berkas calon commit. Vite masih memberi peringatan ukuran bundel Three.js.
+- `npm ci` dan `npm run build` berhasil dari salinan bersih berkas Git. Vite memberi peringatan ukuran bundel utama (597 kB sebelum gzip).
+- Di build produksi, Playwright menelusuri alur bahasa Inggris dari `#phk` hingga tiga tautan penutup pada ukuran 390 × 844. Semua aset Lantai 08–10 berhasil dimuat. Klip gim berdurasi 18,97 detik tanpa trek audio.
 - Uji alur cerita Playwright lulus pada enam ukuran layar. Uji khusus Mini Game lulus untuk desktop dan simulasi ponsel di server pengembangan serta pratinjau produksi. Kelima rekan bisa disapa.
 - Kompresi ulang sembilan master di salinan sementara menghasilkan 18 model yang identik dengan aset web. Blender tidak dijalankan ulang.

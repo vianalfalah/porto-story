@@ -70,11 +70,13 @@ export function hinge(a:T.Vector3,b:T.Vector3,pole:T.Vector3,upper:number,lower:
 
 // A continuous sleeve or trouser leg. Parallel transport keeps the folds from
 // spinning when an elbow passes the torso or a hand turns over.
-export function limb(leg:boolean){
+export function limb(leg:boolean,firstPerson=false){
  const profile=leg?
    [[-.14,.004],[0,.085],[.17,.102],[.38,.097],[.64,.083],[.82,.073],[.91,.073],[1,.072],[1.1,.068],[1.24,.075],[1.43,.071],[1.69,.057],[1.9,.055],[1.94,.059],[1.98,.054],[2,.052],[2.01,.008]]:
    [[-.24,.004],[-.21,.046],[-.13,.071],[0,.083],[.19,.082],[.46,.075],[.7,.068],[.82,.069],[.91,.061],[1,.063],[1.1,.059],[1.23,.066],[1.48,.06],[1.76,.049],[1.8,.054],[1.86,.046],[1.94,.043],[1.99,.04],[2,.006]]
- const n=9,{g,p}=rings(profile.length,n)
+ // In first person the sleeve continues out of frame without a shoulder cap.
+ if(firstPerson)profile.splice(0,3,[-.26,.066],[0,.067])
+ const n=firstPerson?16:9,{g,p}=rings(profile.length,n)
  p.setUsage(T.DynamicDrawUsage)
  g.boundingSphere=new T.Sphere(new V(),1.4)
  const up=new V(),down=new V(),normal=new V(),axis=new V(),cross=new V(),point=new V(),tangent=new V()

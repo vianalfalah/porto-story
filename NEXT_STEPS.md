@@ -1,4 +1,14 @@
-# Lantai 07 · Office Life
+# Lantai 07–10 · Kantor dan kepulangan
+
+## Pemeriksaan Lantai 08–10
+
+- [Last Day](http://127.0.0.1:5189/#phk) — Periksa urutan mengemas barang, berjalan ke mesin absen, menempelkan kartu, lalu menuju lift. Narasi berakhir sebelum Vian masuk kamar.
+- [Hari Pertama, Lagi](http://127.0.0.1:5189/#pagi) — Coba tombol alarm dan biarkan adegan berikutnya berlanjut otomatis. Periksa perpindahan dari kasur ke meja dan dari gim tanpa suara ke email.
+- [Bab Berikutnya](http://127.0.0.1:5189/#ending) — Setelah membaca pesan, Vian meletakkan HP dan mengelus kucing. Periksa tautan kontak, portofolio, dan ulang cerita dalam kedua bahasa.
+
+Kamar dan propertinya dipakai bersama di [returnRoom.ts](prototype/src/departure/returnRoom.ts). Saat mengubah tata letak, cek ketiga lantai dalam orientasi potret dan lanskap.
+
+## Lantai 07 · Office Life
 
 **Dua mode Lantai 07** — Pilih [Cerita](http://127.0.0.1:5189/#hybrid) untuk sinematik lama atau [Mini Game](http://127.0.0.1:5189/?office=roam#hybrid) untuk menyapa Bronya, Yanagi, Wise, Welt dan Dr. MEI. Kafka mengamati layar Yanagi, Alexandrina mengantar dua cangkir kopi dan Campus Lead Moonlit berjalan di ruang rapat. Ketiganya tanpa dialog. Bronya bergantian mengetik dan mengunjungi ruang rapat. Dr. MEI duduk di seberang Wise. Geser layar atau gunakan Q/E untuk memutar kamera. Bergerak dengan WASD atau tombol panah mengikuti arah kamera. Tekan F atau ketuk nama rekan lalu pilih satu respons. Satu sapaan per karakter dihitung selama sesi tersebut. Pindah mode memuat ulang halaman. Gunakan port Vite yang aktif.
 
@@ -67,7 +77,7 @@ Baca [konteks](PROJECT_CONTEXT.md), [progres](FLOOR_PROGRESS.md), dan bab 10–1
 ## Sambungan ke kode yang ada
 
 - [main.tsx](prototype/src/main.tsx) membedakan mode `out` dan `hybrid`. Pada perjalanan normal, label lantai berubah dari 06 ke 07 saat tiba di kantor. Tautan langsung #hybrid menginisialisasi mode hybrid sejak awal.
-- [Hybrid.tsx](prototype/src/office/Hybrid.tsx) mengatur waktu dan teks. Detik 0 dan 5 masih di rumah, 10,5 tiba di kantor, 17 duduk bersama, 23 diskusi, 29 rapat, 35 kopi, 41 kerja jarak jauh, 49 akhir 2025. Peralihan ke lantai berikutnya terjadi pada detik 56, 100, dan 155. Penutup di detik 164.
+- [Hybrid.tsx](prototype/src/office/Hybrid.tsx) mengatur waktu dan teks. Detik 0 dan 5 masih di rumah, 10,5 tiba di kantor, 17 duduk bersama, 23 diskusi, 29 rapat, 35 kopi, 41 kerja jarak jauh, 49 akhir 2025. Lantai 08, 09 dan 10 mulai pada detik 56, 152 dan 207 di linimasa. Pilihan penutup muncul pada detik 239.
 - Saat dialog aktif, tahan waktu cerita sebelum menambah `seconds`. Perbarui acuan waktu tiap frame agar tidak meloncat saat dilanjutkan. Pisahkan animasi kedip dan ekspresi dari waktu cerita. [studio.ts](prototype/src/simulation/studio.ts) melewati render ketika waktu kantor tidak berubah dan adegan tidak ditandai perlu digambar ulang.
 - [Simulation.tsx](prototype/src/simulation/Simulation.tsx) menangani wheel, keyboard, dan sentuhan. Saat hybrid, input mundur bisa langsung kembali ke Lantai 06. Prioritaskan dialog aktif dan bedakan kembali satu baris dari keluar lantai. Pertahankan perilaku saat menu terbuka.
 - [hybridOffice.ts](prototype/src/office/hybridOffice.ts) mengatur kamera, ruangan, dan pemeran. [officeModels.ts](prototype/src/three/officeModels.ts) dan [figure.ts](prototype/src/three/figure.ts) membuat karakter serta gerak secara prosedural. Pertahankan jalur lama saat aset baru belum siap.
