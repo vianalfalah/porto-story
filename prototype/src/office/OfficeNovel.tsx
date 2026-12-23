@@ -1,5 +1,7 @@
 import React,{useEffect,useState} from 'react'
 import type {Language} from '../career'
+import '../bootcamp/battle.css'
+import '../simulation/simulation.css'
 import './novel.css'
 
 const art=['greeting','desk','meeting','coffee','home']

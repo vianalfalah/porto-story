@@ -60,6 +60,14 @@ main:has(dialog[open]) .departure>div{animation-play-state:paused}
 .final-actions .action{color:#211636;justify-content:center;white-space:nowrap}
 .final-actions a+a:hover{text-decoration:underline}
 .finale .replay{display:inline-flex;align-items:center;gap:.6em;color:#d0cbe4;text-decoration:none;min-height:42px;font-size:clamp(13px,1vw,17px)}
+.replay+.replay{margin-left:1.6em}
+.credits{overflow:auto;padding-top:0}
+.credits>div{position:sticky;top:0;background:#1c1838;padding:16px 0 10px}
+.credits h2{margin:0;line-height:44px}
+.credits h3{color:#ffcf80;font:700 14px monospace;text-transform:uppercase;letter-spacing:1px;margin:18px 0 6px}
+.credits a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:inherit;font-size:15px;text-decoration:none;border-bottom:1px solid #ffffff21}
+.credits a::after{content:'↗';color:#94efca}
+.credits a:hover{text-decoration:underline}
 .replay span{font-size:1.4em}
 .replay:hover{text-decoration:underline}
 .invitation.echo{z-index:1;left:76.5%;top:33%;translate:-50% calc(-100% - 12px);width:min(33vw,19em)}

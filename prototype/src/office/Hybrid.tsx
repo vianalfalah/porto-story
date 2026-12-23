@@ -224,6 +224,7 @@ export function Hybrid({language,room,ready,reduced,audio,chapter,onChapter}:{la
    return ()=>window.removeEventListener('keydown',key,true)
  },[talking,line,typing,options,speech])
  const [prompt,ask]=useState(-1)
+ const credits=useRef<HTMLDialogElement>(null)
  const pressed=useRef(false)
  const veil=useRef<HTMLDivElement>(null)
  const [at,...original]=scenes[index]
@@ -422,7 +423,7 @@ export function Hybrid({language,room,ready,reduced,audio,chapter,onChapter}:{la
    {at===214&&<div className={room?"echo":"invitation echo"} role="status">
      <b>{en?'Message from a friend':'Pesan dari teman'} · 2020</b>{invitation[language].join(' ')}
    </div>}
-   {at===end?<div className="finale" data-stage="ending" data-shot={shot}>
+   {at===end?<><div className="finale" data-stage="ending" data-shot={shot}>
      <div>
        <strong><i/>{floorLabel(language,10)} · {en?'In progress':'Masih berjalan'}</strong>
        <h1 lang="en" aria-label="Help Me Level Up"><Word word="HELP ME"/><Word word="LEVEL UP"/></h1>
@@ -433,8 +434,25 @@ export function Hybrid({language,room,ready,reduced,audio,chapter,onChapter}:{la
          <a href={portfolio} target="_blank" rel="noopener noreferrer">{en?'View portfolio':'Lihat portofolio'} <span aria-hidden>↗</span></a>
        </div>
        <a className="replay" href="./"><span aria-hidden>↺</span> {en?'Replay story':'Ulangi cerita'}</a>
+       <button className="replay" aria-haspopup="dialog" onClick={()=>credits.current?.showModal()}>{en?'Credits':'Kredit'}</button>
      </div>
-   </div>:at>=56?<div className="departure" data-stage={at>=starts.ending?"ending":at>=starts.morning?"morning":"departure"} data-shot={shot} aria-live="polite" aria-atomic="true">
+   </div>
+   <dialog className="credits" aria-labelledby="credits-title" ref={credits}>
+     <div><button className="close" aria-label={en?'Close':'Tutup'} onClick={()=>credits.current?.close()}>×</button>
+       <h2 id="credits-title">{en?'Credits':'Kredit'}</h2>
+     </div>
+     <h3>{en?'Models & assets':'Model & aset'}</h3>
+     <a href="/office/credits.txt" target="_blank" rel="noopener noreferrer">HoYoverse · {en?'Characters & artists':'Karakter & kreator'}</a>
+     <a href="https://sketchfab.com/3d-models/bronya-2-honkai-impact-b73105772ecd468d9b260c39e13ebad0" target="_blank" rel="noopener noreferrer">Bronya · ilyakardailskiy</a>
+     <a href="https://sketchfab.com/3d-models/dr-mei-515a690139f84159aef1db6cce1b068b" target="_blank" rel="noopener noreferrer">Dr. MEI · That one larry</a>
+     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Bronya &amp; Dr. MEI · CC BY 4.0</a>
+     <a href="https://humanoit.dev/editor.html" target="_blank" rel="noopener noreferrer">Vian · Humanoit</a>
+     <a href="https://3d.freegameui.net/models" target="_blank" rel="noopener noreferrer">{en?'Plants & locker':'Tanaman & loker'} · Free Game 3D</a>
+     <a href="/departure/SOURCES.txt" target="_blank" rel="noopener noreferrer">{en?'Cat':'Kucing'} · sumpitueslag · {en?'Asset notes':'Catatan aset'}</a>
+     <h3>{en?'Web reference':'Referensi web'}</h3>
+     <a href="https://ranit.in/" target="_blank" rel="noopener noreferrer">ranit.in</a>
+     <a href="https://youtu.be/7mQ0HvrY4Fo?si=oOSCrnooRk59Ou6l" target="_blank" rel="noopener noreferrer">YouTube · {en?'Reference video':'Video referensi'}</a>
+   </dialog></>:at>=56?<div className="departure" data-stage={at>=starts.ending?"ending":at>=starts.morning?"morning":"departure"} data-shot={shot} aria-live="polite" aria-atomic="true">
      {text&&<div key={title} style={{animationDuration:captionDuration,animationPlayState:prompt>=0?'paused':undefined}}>{tag&&<strong>{tag}</strong>}<p>{text}</p></div>}
    </div>:exploring?<div lang={language} className={free?"office-roam roaming-vian":"office-roam"} data-stage="hybrid" data-shot={at} data-near={near}>
      {free&&<div className="office-orbit" aria-hidden="true"

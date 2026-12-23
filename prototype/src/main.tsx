@@ -4,12 +4,12 @@ import '@fontsource/space-grotesk/latin-500.css'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
 import {Word} from './shared/Word'
-import {Bootcamp} from './bootcamp/Bootcamp'
-import {OfficeNovel} from './office/OfficeNovel'
-import {Simulation} from './simulation/Simulation'
 import {landscape,palette} from './journey/world'
-
 import {school,college,stops,position,invitation,floorLabel} from './career'
+
+const Bootcamp=React.lazy(()=>import('./bootcamp/Bootcamp').then(m=>({default:m.Bootcamp})))
+const OfficeNovel=React.lazy(()=>import('./office/OfficeNovel').then(m=>({default:m.OfficeNovel})))
+const Simulation=React.lazy(()=>import('./simulation/Simulation').then(m=>({default:m.Simulation})))
 const labels={
  id:{start:'Mulai Berpetualang',home:'layar awal',sound:'Suara',audio:'Musik dan notifikasi',walk:'Scroll untuk berjalan',jump:'Spasi untuk lompat',swipe:'Usap ke atas',previous:'Lantai sebelumnya',next:'Lantai berikutnya',school:'Masa sekolah',kick:'Tendang lagi',ring:'Bel lagi',kite:'Motif layang',session:'sesi ini',close:'Tutup',paint:'Gambar motif untuk layang-layangmu.',colors:['Penghapus','Putih','Jingga','Kuning','Hijau'],pixel:'Piksel',apply:'Pasang motif'},
  en:{start:'Start Adventure',home:'Home',sound:'Sound',audio:'Music and notifications',walk:'Scroll to walk',jump:'Space to jump',swipe:'Swipe up',previous:'Previous floor',next:'Next floor',school:'School days',kick:'Kick again',ring:'Ring again',kite:'Kite design',session:'this session',close:'Close',paint:'Draw a design for your kite.',colors:['Eraser','White','Orange','Yellow','Green'],pixel:'Pixel',apply:'Apply design'}
@@ -201,7 +201,14 @@ function App(){
     }}><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d={sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 10L21 15M21 10L16 15'}/></svg></button>
     </div>
    </header>
-   {novel?<OfficeNovel language={language} reduced={reduced.matches} back={goBack} finish={()=>openLevel('departure')}/>:sim?<Simulation language={language} key={session} hired={mode==='hired'} working={working} returning={mode==='returnDay'} hybrid={hybrid||mode==='out'} chapter={ending?'ending':morning?'morning':departure?'departure':'hybrid'} onChapter={choose} startHybrid={()=>choose('out')} startWork={()=>choose('day')} audio={sound?audio.current:null} reduced={reduced.matches} back={goBack}/>:fighting?<Bootcamp language={language} accepted={mode==='won'} enter={()=>choose('sim')} audio={sound?audio.current:null} reduced={reduced.matches} back={()=>go(active-1)}/>:<>
+   {fighting?<React.Suspense fallback={<div role="status">{en?'Loading…':'Memuat…'}</div>}>
+     {novel?
+       <OfficeNovel language={language} reduced={reduced.matches} back={goBack} finish={()=>openLevel('departure')}/>:sim?
+       <Simulation language={language} key={session} hired={mode==='hired'} working={working} returning={mode==='returnDay'}
+         hybrid={hybrid||mode==='out'} chapter={ending?'ending':morning?'morning':departure?'departure':'hybrid'} onChapter={choose}
+         startHybrid={()=>choose('out')} startWork={()=>choose('day')} audio={sound?audio.current:null} reduced={reduced.matches} back={goBack}/>:
+       <Bootcamp language={language} accepted={mode==='won'} enter={()=>choose('sim')} audio={sound?audio.current:null} reduced={reduced.matches} back={()=>go(active-1)}/>}
+   </React.Suspense>:<>
    <section>
     <article lang={scene===0?'en':undefined} key={active}>
      <strong lang={scene===0?'en':language}><i/>{tag}{scene===last&&' · '+college[beat].year}</strong>

@@ -4,6 +4,7 @@ import {Word} from '../shared/Word'
 import {arena,type Shot,type View} from './arena'
 import {useSceneDelay} from '../shared/useSceneDelay'
 import './battle.css'
+import '../simulation/simulation.css' // Level Up starts before Simulation mounts.
 
 type Scene='intro'|'recap'|'test'|'passed'|'interview'|'coding'|'retry'|'revive'|'won'
 type Beat={
@@ -162,12 +163,16 @@ export function Bootcamp({language,accepted,enter,audio,reduced,back}:Props){
    else if(intro)tone(audio,110,1,.06,0,'triangle',880)
    else if(shot)tone(audio,shot==='counter'?153:720+cleared*105,.25,.07,.12,'triangle',54)
  },[audio,index])
+ useEffect(()=>{
+   if(!won)return
+   // Use the results screen to load the next floor before the portal opens.
+   import('../simulation/Simulation').catch(()=>{})
+   import('../simulation/studio').catch(()=>{})
+ },[won])
  function advance(){
    if(exiting)return
    if(intro)go(1)
    if(won){
-     // Warm the 3D module while the portal opens. Simulation handles the pixel fallback.
-     import('../simulation/studio').catch(()=>{})
      exit(true)
      if(audio){
        tone(audio,165,.52,.05,0,'sine',660)

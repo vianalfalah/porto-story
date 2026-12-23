@@ -7,7 +7,6 @@ try {
  await Promise.all([[1280,800],[390,844],[320,568],[768,1024],[1024,768],[844,390]].map(async ([width,height])=>{
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'})
   page.setDefaultTimeout(12000)
-  if(width===320)await page.route('**/scenery.ts*',route=>route.abort())
   const errors=[]
   const prints=new Set()
   page.on('response',response=>{
@@ -41,6 +40,8 @@ try {
   const click=name=>page.getByRole('button',{name,exact:true}).click()
   await page.getByRole('heading',{name:'LIFE IN LEVELS'}).waitFor()
   assert.equal(await page.locator('[aria-label="Daftar lantai"],[aria-label^="Koleksi,"],[aria-label="Peta lantai"]').count(),0)
+  if(width===390)assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource')
+    .filter(r=>/\/(scenery|Simulation|OfficeNovel|Bootcamp)\.tsx?/.test(r.name)).map(r=>r.name)),[])
   const at=async target=>{
     await page.waitForFunction(i=>Math.abs(scrollY*11/(document.body.scrollHeight-innerHeight)-i)<.01,target)
     await page.waitForTimeout([0,1,2,2.5,3].includes(target)?1000:390)
@@ -532,7 +533,9 @@ try {
         await page.getByRole('heading',{name:'KAU LULUS'}).waitFor()
         assert.equal(await page.getByRole('button',{name:/Ke awal|Main lagi|Mulai bootcamp/}).count(),0)
         assert.ok(await page.getByRole('heading',{name:'Lolos seleksi bootcamp'}).isVisible())
-        await page.getByRole('status',{name:'Lantai 05 · Bootcamp'}).waitFor()
+        const levelUp=page.getByRole('status',{name:'Lantai 05 · Bootcamp'})
+        await levelUp.waitFor()
+        assert.equal(await levelUp.evaluate(el=>getComputedStyle(el).display),'grid')
         const sim=page.locator('.sim')
         await page.locator('.sim[data-render="3d"]').waitFor()
         const hint=sim.locator('.hint-lines p[aria-hidden="false"]')
@@ -659,6 +662,12 @@ try {
         assert.equal(await finale.getByRole('link',{name:'Hubungi saya'}).getAttribute('href'),'mailto:vianalfalah248@gmail.com')
         assert.equal(await finale.getByRole('link',{name:'Lihat portofolio'}).getAttribute('href'),'https://vian-alfalah-portfolio.pages.dev/')
         assert.equal(await finale.getByRole('link',{name:'Ulangi cerita'}).getAttribute('href'),'./')
+        await click('Kredit')
+        const credits=sim.getByRole('dialog',{name:'Kredit'})
+        assert.equal(await credits.getByRole('link',{name:'ranit.in'}).getAttribute('href'),'https://ranit.in/')
+        assert.equal(await credits.getByRole('link',{name:/Video referensi/}).getAttribute('href'),'https://youtu.be/7mQ0HvrY4Fo?si=oOSCrnooRk59Ou6l')
+        await page.keyboard.press('Escape')
+        await credits.waitFor({state:'hidden'})
         await click('Kembali ke pagi')
         await sim.locator('[data-shot="100"]').waitFor()
         await click('Kembali ke Last Day')

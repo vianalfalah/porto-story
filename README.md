@@ -51,6 +51,8 @@ Untuk rilis, jalankan `npm run build` di `prototype/`. Perintah ini memeriksa Ty
 
 Mulai dari [konteks dan peta kode](PROJECT_CONTEXT.md), [progres tiap lantai](FLOOR_PROGRESS.md), dan [langkah berikutnya](NEXT_STEPS.md). [Naskah](NASKAH.md) masih berupa draf. Nomor bab dan nomor lantai berbeda.
 
+Di layar akhir Lantai 10, tombol **Kredit / Credits** membuka daftar sumber aset, lisensi, dan referensi web.
+
 Git menyertakan [kredit karakter kantor](prototype/public/office/credits.txt) dan [sumber aset Lantai 08–10](prototype/public/departure/SOURCES.txt). Simpan cadangan terpisah untuk file lokal berikut.
 
 - `local/office/` berisi sembilan model master yang dibutuhkan untuk menjalankan `npm run pack:office` dari `prototype/`. Perintah ini menulis ulang kedua varian model di `public/office/`.

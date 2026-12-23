@@ -1642,7 +1642,8 @@ export function landscape(canvas:HTMLCanvasElement,chapter:(n:number)=>void,redu
    prev=camera
  }
  resize()
- import('./scenery').then(module=>module.scenery(canvas)).then(stage=>{
+ // Phone screens can draw the same pixel layers directly without a second WebGL canvas.
+ if(Math.min(innerWidth,innerHeight)>600)import('./scenery').then(module=>module.scenery(canvas)).then(stage=>{
    if(closed){stage.destroy();return}
    gpu=stage;gpu.reset();prev=-1
  }).catch(()=>{/* Canvas 2D continues drawing the same layers without WebGL. */})
